@@ -221,12 +221,33 @@ function setUpActions(): void {
   }
 }
 
+function setUpCopyPrompts(): void {
+  for (const button of all<HTMLButtonElement>("[data-copy-prompt]")) {
+    button.addEventListener("click", async () => {
+      const words = button.closest(".prompt")?.querySelector(".prompt-text")?.innerText ?? "";
+      try {
+        await navigator.clipboard.writeText(words);
+        button.textContent = "Copied";
+        setTimeout(() => { button.textContent = "Copy prompt"; }, 2000);
+      } catch (error) {
+        log("WARN", "COPY_BLOCKED", { error: error instanceof Error ? error.name : "unknown" });
+        const note = byId("copy-status");
+        if (note) {
+          note.hidden = false;
+          note.textContent = "Copying is blocked here. Press and hold the words, then choose Copy.";
+        }
+      }
+    });
+  }
+}
+
 // Outer safety net: if anything unexpected breaks, say so on the page and keep the listings readable.
 try {
   setUpJobs();
   setUpFind();
   setUpSaved();
   setUpActions();
+  setUpCopyPrompts();
   hideExpired(Date.now());
 } catch (error) {
   log("ERROR", "PAGE_SCRIPT_FAILED", { error: String(error), stack: error instanceof Error ? error.stack : undefined });

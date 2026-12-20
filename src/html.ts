@@ -13,6 +13,7 @@ const NAV = [
   ["jobs.html", "Jobs"],
   ["funding.html", "Funding"],
   ["learn.html", "Learn"],
+  ["tips.html", "Tips"],
   ["saved.html", "Saved"],
 ] as const;
 
@@ -47,7 +48,7 @@ export function renderPage({ title, page, body, current, fragment, banner }: Pag
 <noscript><p class="notice">Search, matching and saving need JavaScript turned on.</p></noscript>
 <p class="notice" id="script-problem" hidden></p>
 </main>
-<footer class="wrap"><a href="how-we-check.html">How we check</a><a href="privacy.html">Privacy and help</a></footer>
+<footer class="wrap"><a href="tips.html">Pro tips</a><a href="how-we-check.html">How we check</a><a href="privacy.html">Privacy and help</a></footer>
 <script type="module" src="app.js"></script>`;
   if (fragment) return `${head}\n${content}\n`;
   return `<!doctype html>

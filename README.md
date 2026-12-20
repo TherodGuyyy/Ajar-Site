@@ -54,6 +54,7 @@ Every page shows when the data was collected. Nothing can be fresher than the so
 | `collector/config.py`, `errors.py`, `logs.py`, `models.py` | Settings checks, named errors with codes, JSON logs, the Job shape |
 | `src/jobs-data.ts` | Reads `data/jobs.json` and drops any record the site cannot trust |
 | `src/pages.ts`, `src/html.ts` | Draw the pages and make all text safe |
+| `src/tips.ts` | The pro tips text (plain data; the page and tests read it) |
 | `src/sample-listings.ts` | Made-up funding and learning cards (and the old sample jobs for local preview) |
 | `src/client/` | Search, matching and saved list in the browser |
 | `src/styles.css`, `src/fonts/` | Looks (midnight blue and ice blue) and the heading font |

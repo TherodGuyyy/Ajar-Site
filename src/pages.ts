@@ -1,6 +1,7 @@
 import { escapeHtml as e, renderPage, safeJson } from "./html.ts";
 import { fundingStatus, hideAfter, liveJobs, toIndexEntry } from "./rules.ts";
 import { ALL_SKILLS, SKILL_GROUPS } from "./skills.ts";
+import { TIP_GROUPS } from "./tips.ts";
 import type { Funding, Job, Learn, Listing } from "./types.ts";
 
 const HOURS = { "full-time": "Full-time", "part-time": "Part-time", contract: "Contract", "not-stated": "Hours not stated" };
@@ -189,7 +190,7 @@ function listingPage(item: Listing, now: number, ctx: SiteContext): string {
 <header class="listing-head"><span class="monogram" aria-hidden="true">${e(initial(item.organisation))}</span>
 ${head}<h1>${e(item.title)}</h1><p class="org">${e(item.organisation)}</p>${extra}</header>
 <p class="notice expired" hidden>This job has expired. Do not apply.</p>
-${warningBox(item)}<p>${e(item.summary)}</p>
+${warningBox(item)}<p>${e(item.summary)}</p>${real ? '<p class="lead">Before you apply, make your CV fit this job. <a href="tips.html">Read the tips</a>.</p>' : ""}
 <dl>${rows.map(([q, a]) => `<div><dt>${q}</dt><dd>${a}</dd></div>`).join("")}</dl>
 <p class="org">Source: ${e(item.sourceName)}</p>
 <div class="actions">
@@ -206,6 +207,18 @@ function warningBox(item: Listing): string {
   if (item.kind !== "job" || !item.warnings?.length) return "";
   return `<div class="notice"><p><strong>Warning signs found in this advert.</strong> Read it carefully before you apply.</p>
 <ul>${item.warnings.map((warning) => `<li>${e(warning)}</li>`).join("")}</ul></div>\n`;
+}
+
+function tipsPage(): string {
+  const groups = TIP_GROUPS.map((group) => `<section aria-labelledby="tips-${group.id}">
+<h2 id="tips-${group.id}">${e(group.title)}</h2><p class="lead">${e(group.intro)}</p>
+${group.tips.map((tip) => `<article class="tip"><h3>${e(tip.title)}</h3><p>${e(tip.body)}</p>${tip.prompt ? `<div class="prompt">
+<p class="prompt-label">Words to paste into Claude or another AI assistant:</p>
+<p class="prompt-text">${e(tip.prompt).replace(/\n/g, "<br>")}</p>
+<button type="button" data-copy-prompt>Copy prompt</button></div>` : ""}</article>`).join("\n")}
+</section>`).join("\n");
+  return `<h1>Pro tips</h1><p class="lead">Short, practical advice for applying from Nigeria. These are tips, not promises: nothing here guarantees a job.</p>
+${groups}<p class="notice" id="copy-status" role="status" hidden></p>`;
 }
 
 const NOT_FOUND = `<section class="lost"><h1>That page is not here</h1>
@@ -254,6 +267,7 @@ export function buildPages(listings: Listing[], now: number, preview: boolean, c
   add("funding.html", "Scholarships and grants - Ajar", "funding", fundingPage(funding, now), "funding.html");
   add("learn.html", "Learn free - Ajar", "learn", learnPage(learn, now), "learn.html");
   add("saved.html", "Saved - Ajar", "saved", savedPage(shown, now), "saved.html");
+  add("tips.html", "Pro tips - Ajar", "tips", tipsPage(), "tips.html");
   add("how-we-check.html", "How we check - Ajar", "info", ctx.realJobs ? HOW_WE_CHECK_LIVE : HOW_WE_CHECK);
   add("privacy.html", "Privacy and help - Ajar", "info", PRIVACY);
   add("404.html", "Page not found - Ajar", "info", NOT_FOUND);
