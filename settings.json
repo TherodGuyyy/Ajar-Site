@@ -1,0 +1,106 @@
+{
+  "max_age_days": 7,
+  "min_jobs_to_publish": 5,
+  "max_jobs": 250,
+  "excluded_title_words": [
+    "senior",
+    "sr",
+    "lead engineer",
+    "lead developer",
+    "lead software",
+    "lead backend",
+    "lead devops",
+    "lead cloud",
+    "lead platform",
+    "lead data",
+    "tech lead",
+    "team lead",
+    "principal",
+    "staff engineer",
+    "staff",
+    "iii",
+    "iv",
+    "head of",
+    "director",
+    "vp",
+    "vice president",
+    "chief",
+    "architect",
+    "engineering manager",
+    "product manager",
+    "account executive",
+    "unpaid",
+    "volunteer",
+    "commission only"
+  ],
+  "blocking_phrases": [
+    "us citizens only",
+    "u.s. citizens only",
+    "must be a us citizen",
+    "must be authorized to work in the united states",
+    "must be authorized to work in the us",
+    "authorized to work in the u.s.",
+    "must reside in the united states",
+    "must reside in the us",
+    "must be based in the united states",
+    "must be based in the us",
+    "us-based candidates only",
+    "u.s.-based candidates only",
+    "uk-based candidates only",
+    "eu-based candidates only",
+    "must have the right to work in the uk",
+    "security clearance",
+    "commission only",
+    "commission-only"
+  ],
+  "himalayas_searches": [
+    "customer support",
+    "virtual assistant",
+    "data entry",
+    "community manager",
+    "content writer",
+    "software engineer",
+    "AI trainer",
+    "data analyst",
+    "social media",
+    "project coordinator",
+    "QA tester",
+    "technical support"
+  ],
+  "greenhouse_boards": [
+    {
+      "token": "canonical",
+      "company": "Canonical"
+    },
+    {
+      "token": "remotasks",
+      "company": "Remotasks"
+    },
+    {
+      "token": "consensys",
+      "company": "Consensys"
+    },
+    {
+      "token": "bitgo",
+      "company": "BitGo"
+    }
+  ],
+  "ashby_boards": [
+    {
+      "token": "kraken.com",
+      "company": "Kraken"
+    },
+    {
+      "token": "chainlink-labs",
+      "company": "Chainlink Labs"
+    },
+    {
+      "token": "phantom",
+      "company": "Phantom"
+    },
+    {
+      "token": "uniswap",
+      "company": "Uniswap Labs"
+    }
+  ]
+}

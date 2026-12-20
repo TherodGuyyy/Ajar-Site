@@ -1,0 +1,263 @@
+import { escapeHtml as e, renderPage, safeJson } from "./html.ts";
+import { fundingStatus, hideAfter, liveJobs, toIndexEntry } from "./rules.ts";
+import { ALL_SKILLS, SKILL_GROUPS } from "./skills.ts";
+import type { Funding, Job, Learn, Listing } from "./types.ts";
+
+const HOURS = { "full-time": "Full-time", "part-time": "Part-time", contract: "Contract", "not-stated": "Hours not stated" };
+const EXPERIENCE = { entry: "Beginner level", mid: "Some experience", senior: "Senior level", "not-stated": "Level not stated" };
+const TRAVEL = { none: "No travel", required: "Travel needed", "not-stated": "Travel not stated" };
+
+export interface SiteContext {
+  /** True when the jobs came from the collector. Funding and learning cards are still examples. */
+  realJobs: boolean;
+  /** Milliseconds since 1970 when the job data was collected. */
+  checkedAt: number | null;
+}
+
+const SAMPLE_CONTEXT: SiteContext = { realJobs: false, checkedAt: null };
+
+const checkedText = (checkedAt: number) => new Intl.DateTimeFormat("en-GB", {
+  day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC",
+}).format(new Date(checkedAt)) + " UTC";
+
+function date(value: string): string {
+  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })
+    .format(new Date(value));
+}
+
+/** One plain line instead of dot-separated chips: "Remote, part-time, beginner level". */
+const jobFacts = (item: Job) => `Remote, ${HOURS[item.hours].toLowerCase()}, ${EXPERIENCE[item.experience].toLowerCase()}`;
+
+const pill = (text: string, tone = "") => `<span class="pill ${tone}">${e(text)}</span>`;
+
+function eligibilityPill(value: "yes" | "unclear"): string {
+  return value === "yes" ? pill("Open to Nigerians", "good") : pill("Nigeria eligibility unclear", "unsure");
+}
+
+function fundingPill(item: Funding, now: number): string {
+  const status = fundingStatus(item, now);
+  if (status === "open" && item.closesAt) return pill(`Open until ${date(item.closesAt)}`, "good");
+  return status === "closed" ? pill("Closed", "closed") : pill("No closing date listed", "unsure");
+}
+
+function card(item: Listing, now: number): string {
+  const until = hideAfter(item);
+  let pills = "";
+  let facts = "";
+  if (item.kind === "job") {
+    pills = eligibilityPill(item.eligibility);
+    facts = `${jobFacts(item)}.<br>${e(item.pay ?? "Pay not stated")}`;
+  } else if (item.kind === "funding") {
+    const closedLive = !item.closed && item.closesAt ? ` data-closes="${Date.parse(item.closesAt)}"` : "";
+    pills = `<span class="status"${closedLive}>${fundingPill(item, now)}</span> ${eligibilityPill(item.eligibility)}`;
+    facts = e(item.cost ?? "Cost not stated");
+  } else {
+    pills = pill(item.skill);
+    facts = e(item.cost ?? "Cost not stated");
+  }
+  return `<article class="card ${item.kind}" data-id="${item.id}"${until === null ? "" : ` data-hide-after="${until}"`}>
+<span class="monogram" aria-hidden="true">${e(initial(item.organisation))}</span>
+<div class="card-words">
+<h3><a href="${item.id}.html">${e(item.title)}</a></h3>
+<p class="org">${e(item.organisation)}</p>
+<p class="facts">${facts}</p>
+</div>
+<div class="pills">${pills}</div>
+<p class="why" hidden></p>
+</article>`;
+}
+
+/** The letter shown in the small doorway. "Sample Company B" shows B, so samples differ. */
+export function initial(organisation: string): string {
+  const words = organisation.trim().split(/\s+/);
+  const last = words.at(-1) ?? "";
+  return (last.length === 1 ? last : (words[0] ?? "").slice(0, 1)).toUpperCase();
+}
+
+const cards = (items: Listing[], now: number) => `<div class="cards">${items.map((item) => card(item, now)).join("\n")}</div>`;
+
+const indexScript = (items: Listing[]) =>
+  `<script type="application/json" id="listing-index">${safeJson(items.map(toIndexEntry))}</script>`;
+
+const options = (values: [string, string][]) =>
+  values.map(([value, label]) => `<option value="${e(value)}">${e(label)}</option>`).join("");
+
+function select(id: string, label: string, first: string, values: [string, string][]): string {
+  return `<label for="${id}">${label}<select id="${id}" name="${id}"><option value="">${first}</option>${options(values)}</select></label>`;
+}
+
+const check = (id: string, label: string) =>
+  `<label class="check" for="${id}"><input type="checkbox" id="${id}" name="${id}">${label}</label>`;
+
+function homePage(jobs: number, funding: number, learn: number, real: boolean): string {
+  const door = (href: string, tone: string, title: string, text: string, count: string) =>
+    `<li><a class="doorway ${tone}" href="${href}"><span class="arch" aria-hidden="true"></span>
+<span class="doorway-words"><strong>${title}</strong><span>${text}</span><small>${count}</small></span></a></li>`;
+  return `<section class="hero"><div class="wrap">
+<div class="hero-words"><h1>Your next door is already ajar</h1>
+<p>Remote jobs, funding and free learning for Nigerians. No account needed.</p>
+<a class="button light" href="find.html">Find what fits me</a></div>
+<div class="open-door" aria-hidden="true"><span class="glow"></span><span class="leaf"></span><span class="spill"></span></div>
+</div></section>
+<div class="wrap home-body"><h2>Pick a door</h2>
+<ul class="doorways">
+${door("jobs.html", "plum", "Jobs", "Foreign remote work. Nigerian jobs are not included yet.", `${jobs} ${real ? "jobs, checked every 15 minutes" : "sample jobs"}`)}
+${door("funding.html", "coral", "Scholarships and grants", "Open ones first. Closed ones are clearly marked.", `${funding} sample listings`)}
+${door("learn.html", "jade", "Learn free", "Pick a skill and start.", `${learn} sample places`)}
+</ul></div>`;
+}
+
+function jobsPage(jobs: Job[], fields: string[], now: number, ctx: SiteContext): string {
+  const checked = ctx.realJobs && ctx.checkedAt !== null ? ` Last checked ${checkedText(ctx.checkedAt)}.` : "";
+  return `<h1>Jobs</h1><p class="lead">This first test has foreign remote jobs only.${checked}</p>
+<form id="job-filters">
+<label for="query">Search<input type="search" id="query" name="query" placeholder="e.g. writer, support" autocomplete="off"></label>
+${check("openOnly", "Only jobs open to Nigerians")}
+<details><summary>More filters</summary><div class="filter-grid">
+${select("field", "Type of work", "Any", fields.map((f): [string, string] => [f, f]))}
+${select("experience", "Experience", "Any", [["entry", "Beginner level"], ["mid", "Some experience"], ["senior", "Senior level"]])}
+${select("hours", "Hours", "Any", [["full-time", "Full-time"], ["part-time", "Part-time"], ["contract", "Contract"]])}
+${check("payOnly", "Only jobs that show pay")}
+${check("noTravel", "Hide jobs that need travel")}
+</div></details>
+<button type="reset" class="quiet">Clear filters</button>
+</form>
+<p id="result-count" role="status">${jobs.length} jobs</p>
+<p class="empty" id="empty" hidden>No job fits all of that. Clear a filter or try a shorter search.</p>
+${cards(jobs, now)}${indexScript(jobs)}`;
+}
+
+function findPage(jobs: Job[], now: number): string {
+  const chip = (type: "checkbox" | "radio", name: string, value: string, label: string, on = false) =>
+    `<label class="chip"><input type="${type}" id="${name}-${value.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "any"}" name="${name}" value="${e(value)}"${on ? " checked" : ""}><span>${e(label)}</span></label>`;
+  const group = (title: string, chips: string[]) => `<fieldset><legend>${title}</legend><div class="chips">${chips.join("")}</div></fieldset>`;
+  const labels = Object.fromEntries(ALL_SKILLS.map((skill) => [skill.id, skill.label]));
+  const skillGroups = SKILL_GROUPS.map((g) => group(g.title, g.skills.map((skill) => chip("checkbox", "skills", skill.id, skill.label)))).join("\n");
+  return `<h1>Find what fits me</h1><p class="lead">Tick the skills you have. Tick as many as you like. You do not need to share a CV. Your ticks stay on this phone.</p>
+<form id="find-form">
+<h2 class="step">Your skills</h2>
+${skillGroups}
+<h2 class="step">Your situation</h2>
+${group("How much experience do you have?", [chip("radio", "experience", "", "Skip", true), chip("radio", "experience", "none", "None yet"), chip("radio", "experience", "some", "A little"), chip("radio", "experience", "lots", "A lot")])}
+${group("What hours?", [chip("radio", "hours", "", "Any", true), chip("radio", "hours", "full-time", "Full-time"), chip("radio", "hours", "part-time", "Part-time"), chip("radio", "hours", "contract", "Contract")])}
+${group("Anything else?", [chip("checkbox", "payOnly", "yes", "Pay must be shown"), chip("checkbox", "noTravel", "yes", "I cannot travel")])}
+<div class="actions"><button type="submit" class="button">Show my matches</button><button type="button" class="quiet" id="clear-skills">Clear my ticks</button></div>
+<p id="skills-note" role="status"></p>
+</form>
+<section id="matches" hidden><h2 id="result-count" tabindex="-1" role="status"></h2>
+<p class="empty" id="empty" hidden>Nothing fits all your answers yet. Tick more skills or skip a question.</p>
+${cards(jobs, now)}</section>${indexScript(jobs)}<script type="application/json" id="skill-labels">${safeJson(labels)}</script>`;
+}
+
+function fundingPage(items: Funding[], now: number): string {
+  const order = { open: 0, "no-date": 1, closed: 2 };
+  const sorted = [...items].sort((a, b) => order[fundingStatus(a, now)] - order[fundingStatus(b, now)]);
+  return `<h1>Scholarships and grants</h1><p class="lead">Check the closing date and cost before you apply.</p>${cards(sorted, now)}`;
+}
+
+function learnPage(items: Learn[], now: number): string {
+  return `<h1>Learn free</h1><p class="lead">Pick one skill and take a first lesson.</p>${cards(items, now)}`;
+}
+
+function savedPage(items: Listing[], now: number): string {
+  return `<h1>Saved</h1><p class="lead">Saved only on this phone and this browser. Clearing browser data removes the list.</p>
+<p class="empty" id="empty">Nothing saved yet. Open a listing and tap Save.</p>
+${cards(items, now).replace(/<article class="card"/g, '<article hidden class="card"')}${indexScript(items)}`;
+}
+
+function listingPage(item: Listing, now: number, ctx: SiteContext): string {
+  const real = item.kind === "job" && Boolean(item.applyUrl);
+  const applyUrl = item.kind === "job" ? item.applyUrl : undefined;
+  const until = hideAfter(item);
+  const closes = item.kind === "learn" ? "No closing date"
+    : item.closesAt ? date(item.closesAt) : "No closing date listed";
+  const eligible = item.kind === "learn" ? "Not stated"
+    : item.eligibility === "yes" ? "Yes, Nigerians can apply" : "Nigeria eligibility unclear";
+  const rows: [string, string][] = [
+    ["Can I apply?", e(eligible)],
+    ["What does it cost?", e(item.cost ?? "Not stated")],
+    ["When does it close?", e(closes)],
+    ["What do I need?", item.needs.length ? `<ul>${item.needs.map((need) => `<li>${e(need)}</li>`).join("")}</ul>` : "Not listed here. Read the original advert."],
+    ["Where do I apply?", real ? "On the company's own advert. The button below opens it in a new tab." : "A real listing will have its apply link here."],
+    ["When was it checked?", real && ctx.checkedAt !== null ? e(`Collected ${checkedText(ctx.checkedAt)}. Jobs close or change, so check the advert.`) : "Never. This is a made-up sample."],
+  ];
+  const extra = item.kind === "job"
+    ? `<p class="facts">${jobFacts(item)}, ${TRAVEL[item.travel].toLowerCase()}.<br>${e(item.pay ?? "Pay not stated")}</p>`
+    : "";
+  const head = item.kind === "funding" ? `<div class="pills">${fundingPill(item, now)}</div>` : "";
+  return `<article class="listing"${until === null ? "" : ` data-hide-after="${until}"`}>
+<header class="listing-head"><span class="monogram" aria-hidden="true">${e(initial(item.organisation))}</span>
+${head}<h1>${e(item.title)}</h1><p class="org">${e(item.organisation)}</p>${extra}</header>
+<p class="notice expired" hidden>This job has expired. Do not apply.</p>
+${warningBox(item)}<p>${e(item.summary)}</p>
+<dl>${rows.map(([q, a]) => `<div><dt>${q}</dt><dd>${a}</dd></div>`).join("")}</dl>
+<p class="org">Source: ${e(item.sourceName)}</p>
+<div class="actions">
+<button type="button" class="button" data-save="${item.id}" aria-pressed="false">Save</button>
+<button type="button" data-share>Copy link</button>
+${applyUrl ? `<a class="button secondary apply" href="${e(applyUrl)}" target="_blank" rel="noopener noreferrer nofollow">Open the original advert</a>` : `<a class="button secondary apply" href="sample-apply.html">Try the apply button</a>`}
+</div>
+<p id="action-message" role="status"></p>
+<details><summary>Report a problem</summary><p>Reporting does not work in this preview yet. Tell the person who sent you this page.</p></details>
+</article>`;
+}
+
+function warningBox(item: Listing): string {
+  if (item.kind !== "job" || !item.warnings?.length) return "";
+  return `<div class="notice"><p><strong>Warning signs found in this advert.</strong> Read it carefully before you apply.</p>
+<ul>${item.warnings.map((warning) => `<li>${e(warning)}</li>`).join("")}</ul></div>\n`;
+}
+
+const NOT_FOUND = `<section class="lost"><h1>That page is not here</h1>
+<p>The link may be old, or the listing may have closed. Your saved list is still on this phone.</p>
+<div class="actions"><a class="button" href="jobs.html">See jobs</a><a class="button secondary" href="index.html">Go to the start</a></div></section>`;
+
+const SAMPLE_APPLY = `<h1>This is where applying starts</h1>
+<p>On the real site, this button opens the apply link for that listing. This listing is made up, so there is nowhere to apply.</p>
+<a class="button" href="jobs.html">Back to jobs</a>`;
+
+const HOW_WE_CHECK_LIVE = `<h1>How we check</h1>
+<p class="lead">For jobs, these checks run automatically every 15 minutes. Scholarships, grants and learning cards are not checked yet because they are still examples.</p>
+<ul><li>Jobs come from a short list of job boards and company career pages.</li><li>Jobs older than 7 days, expired jobs and jobs that name a country we cannot work from are left out.</li><li>The advert text is scanned for scam warning signs, and any found are shown on the job.</li><li>If a source fails, we keep its last good jobs. If too few jobs pass, the site keeps its last good version instead of going empty.</li></ul>
+<p>Automatic checks can miss a scam or a mistake. They are not a person checking each listing. Always read the original advert.</p>
+<h2>Warning signs</h2>
+<ul><li>Someone asks you to pay to apply or to get a job.</li><li>Someone asks for a wallet recovery phrase, password or one-time code.</li><li>Someone asks for bank or ID details before any proper hiring step.</li><li>Pay or success is guaranteed and sounds too good to be true.</li></ul>`;
+
+const HOW_WE_CHECK = `<h1>How we check</h1>
+<p class="lead">These automatic checks are planned. They are not running in this preview.</p>
+<ul><li>Only approved sources will be used.</li><li>Expired jobs will be removed or hidden.</li><li>Doubtful listings will be hidden or clearly marked.</li></ul>
+<p>Automatic checks can miss a scam or a mistake. They are not a person checking each listing.</p>
+<h2>Warning signs</h2>
+<ul><li>Someone asks you to pay to apply or to get a job.</li><li>Someone asks for a wallet recovery phrase, password or one-time code.</li><li>Someone asks for bank or ID details before any proper hiring step.</li><li>Pay or success is guaranteed and sounds too good to be true.</li></ul>`;
+
+const PRIVACY = `<h1>Privacy and help</h1>
+<p>This preview has no Ajar account and no Ajar database. Your saved list stays in this browser. Your matching answers are only used while the page is open. The service hosting this preview has its own privacy practices.</p>
+<p>Do not type private details such as passwords, ID numbers or bank details into the search box.</p>
+<h2>Need help?</h2><p>Tell the person who sent you this page. A report form and a way to ask for removal will come before the friend test.</p>`;
+
+export function buildPages(listings: Listing[], now: number, preview: boolean, ctx: SiteContext = SAMPLE_CONTEXT): Map<string, string> {
+  const jobs = liveJobs(listings, now);
+  const funding = listings.filter((item): item is Funding => item.kind === "funding");
+  const learn = listings.filter((item): item is Learn => item.kind === "learn");
+  const shown: Listing[] = [...jobs, ...funding, ...learn];
+  const fields = [...new Set(jobs.map((job) => job.field))].sort();
+  const pages = new Map<string, string>();
+  const banner = ctx.realJobs
+    ? "<strong>Early test.</strong> Jobs are real and checked every 15 minutes. Scholarships, grants and learning cards are still made-up examples."
+    : undefined;
+  const add = (file: string, title: string, page: string, body: string, current?: string) =>
+    pages.set(file, renderPage({ title, page, body, current, fragment: preview && file === "index.html", banner }));
+
+  add("index.html", "Ajar Preview", "home", homePage(jobs.length, funding.length, learn.length, ctx.realJobs));
+  add("jobs.html", "Jobs - Ajar", "jobs", jobsPage(jobs, fields, now, ctx), "jobs.html");
+  add("find.html", "Find what fits me - Ajar", "find", findPage(jobs, now));
+  add("funding.html", "Scholarships and grants - Ajar", "funding", fundingPage(funding, now), "funding.html");
+  add("learn.html", "Learn free - Ajar", "learn", learnPage(learn, now), "learn.html");
+  add("saved.html", "Saved - Ajar", "saved", savedPage(shown, now), "saved.html");
+  add("how-we-check.html", "How we check - Ajar", "info", ctx.realJobs ? HOW_WE_CHECK_LIVE : HOW_WE_CHECK);
+  add("privacy.html", "Privacy and help - Ajar", "info", PRIVACY);
+  add("404.html", "Page not found - Ajar", "info", NOT_FOUND);
+  add("sample-apply.html", "Sample apply step - Ajar", "info", SAMPLE_APPLY);
+  for (const item of shown) add(`${item.id}.html`, `${item.title} - Ajar`, "listing", listingPage(item, now, ctx));
+  return pages;
+}

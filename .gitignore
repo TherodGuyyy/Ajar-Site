@@ -1,0 +1,7 @@
+dist/
+dist-preview/
+node_modules/
+__pycache__/
+.pytest_cache/
+data/
+*.tmp

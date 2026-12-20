@@ -1,0 +1,55 @@
+# Collects jobs, rebuilds the site and publishes it. Runs every 15 minutes.
+name: Refresh and publish
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      # Memory between runs, so each job board is only asked as often as its own rules allow.
+      - uses: actions/cache@v4
+        with:
+          path: data/state.json
+          key: ajar-state-${{ github.run_id }}
+          restore-keys: ajar-state-
+      - name: Collect jobs
+        env:
+          AJAR_PAUSED: ${{ vars.AJAR_PAUSED }}
+          WEB3CAREER_TOKEN: ${{ secrets.WEB3CAREER_TOKEN }}
+        run: python -m collector
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build the site from the collected jobs
+        run: node src/build.ts --jobs data/jobs.json
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,49 @@
+# Runbook
+
+When something looks wrong, find the sentence below that matches.
+
+## Quick checks
+
+1. Open the repository, then **Actions**, then **Refresh and publish**. A green tick on the newest run means it worked.
+2. On the site, the Jobs page says "Last checked ...". If that time is more than about an hour old, the refresh is failing.
+3. Open the failed run and look at the log lines. Each line is JSON with an `error_code`.
+
+## Error codes (from the collector)
+
+| Code | Meaning in plain words | What to do |
+|---|---|---|
+| `UPSTREAM_DOWN` | A job board did not answer or errored | Nothing. Its last good jobs stay on the site. It retries on the next run |
+| `UPSTREAM_429` | A board said "slow down" | Nothing. We wait and retry. If it repeats for days, raise `min_interval_hours` for that source in `collector/sources.py` |
+| `UPSTREAM_AUTH` | A board refused access (401/403) | Not retried. Check if the board changed its rules or needs a key |
+| `UPSTREAM_REJECTED` | A board rejected our request | The board may have changed its address or format. Check its docs |
+| `CIRCUIT_OPEN` | A board failed 3 times in a row, so we pause it for 5 minutes | Nothing. It resets itself |
+| `SOURCE_SHAPE_CHANGED` | A board's reply no longer looks the way we expect | The adapter in `collector/sources.py` needs updating. Other sources keep working |
+| `CONFIG_INVALID` / `CONFIG_BAD_URL` | `settings.json` has a mistake | Read the message; it names the setting |
+| `TOO_FEW_JOBS` | Fewer than `min_jobs_to_publish` jobs passed the rules | On purpose: the run fails and the old site stays live. Check the sources and rules |
+
+Site build errors: `LISTING_INVALID` means the build stopped on a bad or stale `data/jobs.json` (empty, not valid, or older than 48 hours). The old site stays live.
+
+## Extreme scenarios
+
+| Situation | What happens |
+|---|---|
+| One job board is down for hours | Its last good jobs are reused; others carry on |
+| All boards are down | `TOO_FEW_JOBS`, run fails, the previous site stays up, GitHub normally emails you about the failed run |
+| A board changes its format | That source logs `SOURCE_SHAPE_CHANGED` and is skipped; bad single records are skipped and counted |
+| Rate limit or ban | Waits for `Retry-After`, retries a few times, then pauses that source |
+| Rerun or overlapping runs | Safe: the same input gives the same output; the workflow cancels older runs |
+| The Actions cache is wiped | Every source is fetched once at the next run, then normal pace resumes |
+| Time zones | Everything is UTC |
+| A runaway or a problem you want to stop | Set the repository variable `AJAR_PAUSED` to `1`. Nothing is collected; the site stays |
+| GitHub pauses the schedule | GitHub turns off scheduled runs after 60 days with no repository activity. Open Actions and press Enable, or push any small change |
+| A job link is hostile (`javascript:` and similar) | Rejected in the site build; only plain `https` links are shown |
+| Hosting restarts | There is no server to restart; pages are plain files |
+
+## One-time setup after the first push
+
+1. Repository **Settings**, then **Pages**, then **Build and deployment**, set **Source** to **GitHub Actions**.
+2. Actions, **Refresh and publish**, then **Run workflow** once. After that it runs by itself.
+
+## Not built yet (later steps)
+
+A report form, alerts to you when the site stales, a Nigerian jobs source, funding and learning sources (step 3).

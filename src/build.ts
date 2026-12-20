@@ -1,0 +1,67 @@
+// Turns the listings into finished pages. Run: node src/build.ts  (add --preview for the private preview shape)
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { stripTypeScriptTypes } from "node:module";
+import { fileURLToPath } from "node:url";
+import { join } from "node:path";
+import { createLogger, type Logger } from "./log.ts";
+import { parseJobsFile } from "./jobs-data.ts";
+import { buildPages, type SiteContext } from "./pages.ts";
+import { validate } from "./rules.ts";
+import { sampleListings } from "./sample-listings.ts";
+import type { Listing } from "./types.ts";
+
+/** The arched door from the logo: plum ground, coral door, white leaf. */
+const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#13264a"/><path d="M20 52V28a12 12 0 0 1 24 0v24z" fill="#a5cfff"/><path d="M20 52V28a12 12 0 0 1 12-12v36z" fill="#f4f8ff" transform="skewY(-4) translate(0 2)"/></svg>\n`;
+
+const SOURCE = fileURLToPath(new URL(".", import.meta.url));
+
+export async function build(listings: Listing[], now: number, outDir: string, preview: boolean, log: Logger,
+  ctx: SiteContext = { realJobs: false, checkedAt: null }): Promise<string[]> {
+  validate(listings);
+  const files = buildPages(listings, now, preview, ctx);
+  files.set("styles.css", await readFile(join(SOURCE, "styles.css"), "utf8"));
+  for (const name of ["logic", "app"]) {
+    const source = await readFile(join(SOURCE, "client", `${name}.ts`), "utf8");
+    files.set(`${name}.js`, stripTypeScriptTypes(source));
+  }
+  files.set("favicon.svg", FAVICON);
+  const font = await readFile(join(SOURCE, "fonts", "ajar-display.woff"));
+  const licence = await readFile(join(SOURCE, "fonts", "OFL.txt"), "utf8");
+  // Everything is prepared before the old folder is removed, so bad input cannot wipe a good build.
+  await rm(outDir, { recursive: true, force: true });
+  await mkdir(outDir, { recursive: true });
+  for (const [name, content] of files) await writeFile(join(outDir, name), content, "utf8");
+  await writeFile(join(outDir, "ajar-display.woff"), font);
+  await writeFile(join(outDir, "font-licence.txt"), licence, "utf8");
+  const names = [...files.keys(), "ajar-display.woff", "font-licence.txt"];
+  log("INFO", "SITE_BUILT", { files: names.length, outDir });
+  return names;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const preview = process.argv.includes("--preview");
+  const log = createLogger((line) => process.stdout.write(line), crypto.randomUUID());
+  const now = Date.now();
+  log("INFO", "BUILD_STARTED", { preview });
+  try {
+    const jobsPath = process.argv.includes("--jobs") ? process.argv[process.argv.indexOf("--jobs") + 1] : undefined;
+    let listings = sampleListings(now);
+    let ctx: SiteContext = { realJobs: false, checkedAt: null };
+    if (jobsPath) {
+      // Real jobs replace the made-up jobs. Funding and learning cards stay as examples for now.
+      const file = parseJobsFile(await readFile(jobsPath, "utf8"), now);
+      for (const item of file.skipped) log("WARN", "JOB_SKIPPED", item);
+      listings = [...file.jobs, ...listings.filter((item) => item.kind !== "job")];
+      ctx = { realJobs: true, checkedAt: file.generatedAt };
+      log("INFO", "JOBS_LOADED", { jobs: file.jobs.length, skipped: file.skipped.length });
+    }
+    await build(listings, now, join(SOURCE, "..", preview ? "dist-preview" : "dist"), preview, log, ctx);
+  } catch (error) {
+    // Outer boundary only: record the full problem and fail the run loudly.
+    log("ERROR", "BUILD_FAILED", {
+      error: error instanceof Error ? error.name : "unknown",
+      message: String(error), stack: error instanceof Error ? error.stack : undefined,
+    });
+    process.exitCode = 1;
+  }
+}
