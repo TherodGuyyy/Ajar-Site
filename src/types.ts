@@ -8,6 +8,8 @@ interface Base {
   cost: string | null;
   needs: string[];
   sourceName: string;
+  /** The official https page. Only real (curated) scholarships and learning items have one. */
+  url?: string;
 }
 
 export interface Job extends Base {

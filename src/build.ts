@@ -4,6 +4,7 @@ import { stripTypeScriptTypes } from "node:module";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { createLogger, type Logger } from "./log.ts";
+import { parseContent } from "./content-data.ts";
 import { parseJobsFile } from "./jobs-data.ts";
 import { buildPages, type SiteContext } from "./pages.ts";
 import { validate } from "./rules.ts";
@@ -44,7 +45,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const now = Date.now();
   log("INFO", "BUILD_STARTED", { preview });
   try {
-    const jobsPath = process.argv.includes("--jobs") ? process.argv[process.argv.indexOf("--jobs") + 1] : undefined;
+    const argument = (name: string) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined);
+    const jobsPath = argument("--jobs");
     let listings = sampleListings(now);
     let ctx: SiteContext = { realJobs: false, checkedAt: null };
     if (jobsPath) {
@@ -53,6 +55,20 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       for (const item of file.skipped) log("WARN", "JOB_SKIPPED", item);
       listings = [...file.jobs, ...listings.filter((item) => item.kind !== "job")];
       ctx = { realJobs: true, checkedAt: file.generatedAt };
+      const contentDir = argument("--content");
+      if (contentDir) {
+        // The hand-picked scholarship and learning lists replace the made-up cards.
+        const linksText = await readFile(join(contentDir, "..", "data", "links.json"), "utf8").catch((error: NodeJS.ErrnoException) => {
+          if (error.code !== "ENOENT") throw error;
+          log("WARN", "LINKS_NOT_CHECKED", { detail: "data/links.json is missing, so no link was hidden" });
+          return null;
+        });
+        const content = parseContent(await readFile(join(contentDir, "funding.json"), "utf8"), await readFile(join(contentDir, "learn.json"), "utf8"), linksText);
+        if (content.hidden.length) log("WARN", "DEAD_LINKS_HIDDEN", { ids: content.hidden });
+        listings = [...listings.filter((item) => item.kind === "job"), ...content.funding, ...content.learn];
+        ctx = { ...ctx, realContent: true };
+        log("INFO", "CONTENT_LOADED", { funding: content.funding.length, learn: content.learn.length });
+      }
       log("INFO", "JOBS_LOADED", { jobs: file.jobs.length, skipped: file.skipped.length });
     }
     await build(listings, now, join(SOURCE, "..", preview ? "dist-preview" : "dist"), preview, log, ctx);

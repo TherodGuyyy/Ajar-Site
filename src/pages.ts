@@ -9,6 +9,8 @@ const EXPERIENCE = { entry: "Beginner level", mid: "Some experience", senior: "S
 const TRAVEL = { none: "No travel", required: "Travel needed", "not-stated": "Travel not stated" };
 
 export interface SiteContext {
+  /** True when scholarships, grants and learning items are the real, hand-picked lists. */
+  realContent?: boolean;
   /** True when the jobs came from the collector. Funding and learning cards are still examples. */
   realJobs: boolean;
   /** Milliseconds since 1970 when the job data was collected. */
@@ -38,7 +40,8 @@ function eligibilityPill(value: "yes" | "unclear"): string {
 function fundingPill(item: Funding, now: number): string {
   const status = fundingStatus(item, now);
   if (status === "open" && item.closesAt) return pill(`Open until ${date(item.closesAt)}`, "good");
-  return status === "closed" ? pill("Closed", "closed") : pill("No closing date listed", "unsure");
+  if (status === "closed") return pill("Closed", "closed");
+  return pill(item.url ? "Check dates on the official page" : "No closing date listed", "unsure");
 }
 
 function card(item: Listing, now: number): string {
@@ -90,7 +93,7 @@ function select(id: string, label: string, first: string, values: [string, strin
 const check = (id: string, label: string) =>
   `<label class="check" for="${id}"><input type="checkbox" id="${id}" name="${id}">${label}</label>`;
 
-function homePage(jobs: number, funding: number, learn: number, real: boolean): string {
+function homePage(jobs: number, funding: number, learn: number, real: boolean, realContent: boolean): string {
   const door = (href: string, tone: string, title: string, text: string, count: string) =>
     `<li><a class="doorway ${tone}" href="${href}"><span class="arch" aria-hidden="true"></span>
 <span class="doorway-words"><strong>${title}</strong><span>${text}</span><small>${count}</small></span></a></li>`;
@@ -103,8 +106,8 @@ function homePage(jobs: number, funding: number, learn: number, real: boolean): 
 <div class="wrap home-body"><h2>Pick a door</h2>
 <ul class="doorways">
 ${door("jobs.html", "plum", "Jobs", "Foreign remote work. Nigerian jobs are not included yet.", `${jobs} ${real ? "jobs, checked every 15 minutes" : "sample jobs"}`)}
-${door("funding.html", "coral", "Scholarships and grants", "Open ones first. Closed ones are clearly marked.", `${funding} sample listings`)}
-${door("learn.html", "jade", "Learn free", "Pick a skill and start.", `${learn} sample places`)}
+${door("funding.html", "coral", "Scholarships and grants", realContent ? "Official programmes. Always check this year's dates." : "Open ones first. Closed ones are clearly marked.", `${funding} ${realContent ? "programmes" : "sample listings"}`)}
+${door("learn.html", "jade", "Learn free", "Pick a skill and start.", `${learn} ${realContent ? "free places to learn" : "sample places"}`)}
 </ul></div>`;
 }
 
@@ -150,10 +153,10 @@ ${group("Anything else?", [chip("checkbox", "payOnly", "yes", "Pay must be shown
 ${cards(jobs, now)}</section>${indexScript(jobs)}<script type="application/json" id="skill-labels">${safeJson(labels)}</script>`;
 }
 
-function fundingPage(items: Funding[], now: number): string {
+function fundingPage(items: Funding[], now: number, realContent: boolean): string {
   const order = { open: 0, "no-date": 1, closed: 2 };
   const sorted = [...items].sort((a, b) => order[fundingStatus(a, now)] - order[fundingStatus(b, now)]);
-  return `<h1>Scholarships and grants</h1><p class="lead">Check the closing date and cost before you apply.</p>${cards(sorted, now)}`;
+  return `<h1>Scholarships and grants</h1><p class="lead">${realContent ? "These are official programmes. Dates and rules change every year and are not tracked here, so open the official page to see if applications are open. Never pay to apply." : "Check the closing date and cost before you apply."}</p>${cards(sorted, now)}`;
 }
 
 function learnPage(items: Learn[], now: number): string {
@@ -167,11 +170,12 @@ ${cards(items, now).replace(/<article class="card"/g, '<article hidden class="ca
 }
 
 function listingPage(item: Listing, now: number, ctx: SiteContext): string {
-  const real = item.kind === "job" && Boolean(item.applyUrl);
-  const applyUrl = item.kind === "job" ? item.applyUrl : undefined;
+  const applyUrl = item.kind === "job" ? item.applyUrl : item.url;
+  const real = Boolean(applyUrl);
+  const isJob = item.kind === "job";
   const until = hideAfter(item);
   const closes = item.kind === "learn" ? "No closing date"
-    : item.closesAt ? date(item.closesAt) : "No closing date listed";
+    : item.closesAt ? date(item.closesAt) : item.url ? "Dates change each year. Check the official page." : "No closing date listed";
   const eligible = item.kind === "learn" ? "Not stated"
     : item.eligibility === "yes" ? "Yes, Nigerians can apply" : "Nigeria eligibility unclear";
   const rows: [string, string][] = [
@@ -179,8 +183,8 @@ function listingPage(item: Listing, now: number, ctx: SiteContext): string {
     ["What does it cost?", e(item.cost ?? "Not stated")],
     ["When does it close?", e(closes)],
     ["What do I need?", item.needs.length ? `<ul>${item.needs.map((need) => `<li>${e(need)}</li>`).join("")}</ul>` : "Not listed here. Read the original advert."],
-    ["Where do I apply?", real ? "On the company's own advert. The button below opens it in a new tab." : "A real listing will have its apply link here."],
-    ["When was it checked?", real && ctx.checkedAt !== null ? e(`Collected ${checkedText(ctx.checkedAt)}. Jobs close or change, so check the advert.`) : "Never. This is a made-up sample."],
+    [isJob || !real ? "Where do I apply?" : "Where do I go?", real ? (isJob ? "On the company's own advert. The button below opens it in a new tab." : "On the official website. The button below opens it in a new tab.") : "A real listing will have its apply link here."],
+    ["When was it checked?", !real ? "Never. This is a made-up sample." : isJob ? (ctx.checkedAt !== null ? e(`Collected ${checkedText(ctx.checkedAt)}. Jobs close or change, so check the advert.`) : "Check the advert.") : "The link is checked automatically every day. Rules and dates change, so read the official page."],
   ];
   const extra = item.kind === "job"
     ? `<p class="facts">${jobFacts(item)}, ${TRAVEL[item.travel].toLowerCase()}.<br>${e(item.pay ?? "Pay not stated")}</p>`
@@ -190,13 +194,13 @@ function listingPage(item: Listing, now: number, ctx: SiteContext): string {
 <header class="listing-head"><span class="monogram" aria-hidden="true">${e(initial(item.organisation))}</span>
 ${head}<h1>${e(item.title)}</h1><p class="org">${e(item.organisation)}</p>${extra}</header>
 <p class="notice expired" hidden>This job has expired. Do not apply.</p>
-${warningBox(item)}<p>${e(item.summary)}</p>${real ? '<p class="lead">Before you apply, make your CV fit this job. <a href="tips.html">Read the tips</a>.</p>' : ""}
+${warningBox(item)}<p>${e(item.summary)}</p>${real && isJob ? '<p class="lead">Before you apply, make your CV fit this job. <a href="tips.html">Read the tips</a>.</p>' : ""}
 <dl>${rows.map(([q, a]) => `<div><dt>${q}</dt><dd>${a}</dd></div>`).join("")}</dl>
 <p class="org">Source: ${e(item.sourceName)}</p>
 <div class="actions">
 <button type="button" class="button" data-save="${item.id}" aria-pressed="false">Save</button>
 <button type="button" data-share>Copy link</button>
-${applyUrl ? `<a class="button secondary apply" href="${e(applyUrl)}" target="_blank" rel="noopener noreferrer nofollow">Open the original advert</a>` : `<a class="button secondary apply" href="sample-apply.html">Try the apply button</a>`}
+${applyUrl ? `<a class="button secondary apply" href="${e(applyUrl)}" target="_blank" rel="noopener noreferrer nofollow">${isJob ? "Open the original advert" : "Open the official page"}</a>` : `<a class="button secondary apply" href="sample-apply.html">Try the apply button</a>`}
 </div>
 <p id="action-message" role="status"></p>
 <details><summary>Report a problem</summary><p>Reporting does not work in this preview yet. Tell the person who sent you this page.</p></details>
@@ -229,8 +233,8 @@ const SAMPLE_APPLY = `<h1>This is where applying starts</h1>
 <p>On the real site, this button opens the apply link for that listing. This listing is made up, so there is nowhere to apply.</p>
 <a class="button" href="jobs.html">Back to jobs</a>`;
 
-const HOW_WE_CHECK_LIVE = `<h1>How we check</h1>
-<p class="lead">For jobs, these checks run automatically every 15 minutes. Scholarships, grants and learning cards are not checked yet because they are still examples.</p>
+const howWeCheckLive = (realContent: boolean) => `<h1>How we check</h1>
+<p class="lead">For jobs, these checks run automatically every 15 minutes. ${realContent ? "Scholarships, grants and learning sites are a hand-picked list of official pages. Each link is checked automatically every day and hidden if the page is gone. We do not track their dates, so always read the official page." : "Scholarships, grants and learning cards are not checked yet because they are still examples."}</p>
 <ul><li>Jobs come from a short list of job boards and company career pages.</li><li>Jobs older than 7 days, expired jobs and jobs that name a country we cannot work from are left out.</li><li>The advert text is scanned for scam warning signs, and any found are shown on the job.</li><li>If a source fails, we keep its last good jobs. If too few jobs pass, the site keeps its last good version instead of going empty.</li></ul>
 <p>Automatic checks can miss a scam or a mistake. They are not a person checking each listing. Always read the original advert.</p>
 <h2>Warning signs</h2>
@@ -256,19 +260,21 @@ export function buildPages(listings: Listing[], now: number, preview: boolean, c
   const fields = [...new Set(jobs.map((job) => job.field))].sort();
   const pages = new Map<string, string>();
   const banner = ctx.realJobs
-    ? "<strong>Early test.</strong> Jobs are real and checked every 15 minutes. Scholarships, grants and learning cards are still made-up examples."
+    ? (ctx.realContent
+      ? "<strong>Early test.</strong> Jobs are real and checked every 15 minutes. Scholarship and learning pages are real links, but their dates are not tracked here, so always read the official page."
+      : "<strong>Early test.</strong> Jobs are real and checked every 15 minutes. Scholarships, grants and learning cards are still made-up examples.")
     : undefined;
   const add = (file: string, title: string, page: string, body: string, current?: string) =>
     pages.set(file, renderPage({ title, page, body, current, fragment: preview && file === "index.html", banner }));
 
-  add("index.html", "Ajar Preview", "home", homePage(jobs.length, funding.length, learn.length, ctx.realJobs));
+  add("index.html", "Ajar Preview", "home", homePage(jobs.length, funding.length, learn.length, ctx.realJobs, Boolean(ctx.realContent)));
   add("jobs.html", "Jobs - Ajar", "jobs", jobsPage(jobs, fields, now, ctx), "jobs.html");
   add("find.html", "Find what fits me - Ajar", "find", findPage(jobs, now));
-  add("funding.html", "Scholarships and grants - Ajar", "funding", fundingPage(funding, now), "funding.html");
+  add("funding.html", "Scholarships and grants - Ajar", "funding", fundingPage(funding, now, Boolean(ctx.realContent)), "funding.html");
   add("learn.html", "Learn free - Ajar", "learn", learnPage(learn, now), "learn.html");
   add("saved.html", "Saved - Ajar", "saved", savedPage(shown, now), "saved.html");
   add("tips.html", "Pro tips - Ajar", "tips", tipsPage(), "tips.html");
-  add("how-we-check.html", "How we check - Ajar", "info", ctx.realJobs ? HOW_WE_CHECK_LIVE : HOW_WE_CHECK);
+  add("how-we-check.html", "How we check - Ajar", "info", ctx.realJobs ? howWeCheckLive(Boolean(ctx.realContent)) : HOW_WE_CHECK);
   add("privacy.html", "Privacy and help - Ajar", "info", PRIVACY);
   add("404.html", "Page not found - Ajar", "info", NOT_FOUND);
   add("sample-apply.html", "Sample apply step - Ajar", "info", SAMPLE_APPLY);

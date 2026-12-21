@@ -1,0 +1,162 @@
+{
+ "items": [
+  {
+   "id": "funding-chevening",
+   "title": "Chevening Scholarships",
+   "organisation": "UK Government",
+   "summary": "A fully funded one-year master's in the UK for people with leadership potential. Open to people from Nigeria and many other countries.",
+   "url": "https://www.chevening.org",
+   "eligibility": "yes",
+   "needs": [
+    "Undergraduate degree",
+    "About two years of work experience",
+    "Three university offers"
+   ],
+   "cost": "Free to apply"
+  },
+  {
+   "id": "funding-commonwealth-uk",
+   "title": "Commonwealth Scholarships",
+   "organisation": "Commonwealth Scholarship Commission (UK)",
+   "summary": "Funded study in the UK for people from Commonwealth countries, which includes Nigeria. Different routes exist for master's and PhD study.",
+   "url": "https://cscuk.fcdo.gov.uk",
+   "eligibility": "yes",
+   "needs": [
+    "A degree",
+    "A study plan",
+    "References"
+   ],
+   "cost": "Free to apply"
+  },
+  {
+   "id": "funding-mastercard-scholars",
+   "title": "Mastercard Foundation Scholars Program",
+   "organisation": "Mastercard Foundation",
+   "summary": "Scholarships for young people from Africa with strong results and financial need, at partner universities. Applications usually go through the partner university.",
+   "url": "https://mastercardfdn.org",
+   "eligibility": "yes",
+   "needs": [
+    "Admission or an offer at a partner university",
+    "Proof of financial need"
+   ],
+   "cost": "Free to apply"
+  },
+  {
+   "id": "funding-tef-entrepreneurship",
+   "title": "Tony Elumelu Foundation Entrepreneurship Programme",
+   "organisation": "Tony Elumelu Foundation",
+   "summary": "Training, mentoring and seed funding for African entrepreneurs with a business idea or a young business.",
+   "url": "https://www.tonyelumelufoundation.org",
+   "eligibility": "yes",
+   "needs": [
+    "A business idea or an early business",
+    "An online application"
+   ],
+   "cost": "Free to apply"
+  },
+  {
+   "id": "funding-gates-cambridge",
+   "title": "Gates Cambridge Scholarship",
+   "organisation": "Gates Cambridge Trust",
+   "summary": "Full-cost postgraduate scholarships at the University of Cambridge for students from outside the UK.",
+   "url": "https://www.gatescambridge.org",
+   "eligibility": "yes",
+   "needs": [
+    "An offer or application to Cambridge",
+    "Strong academic record"
+   ],
+   "cost": "Free to apply"
+  },
+  {
+   "id": "funding-daad",
+   "title": "DAAD Scholarships",
+   "organisation": "German Academic Exchange Service",
+   "summary": "Many scholarship programmes for study and research in Germany. Which ones you can apply for depends on your country and level, so use their database.",
+   "url": "https://www.daad.de/en/",
+   "eligibility": "unclear",
+   "needs": [
+    "A degree for most programmes",
+    "Programme-specific documents"
+   ],
+   "cost": "Free to apply"
+  },
+  {
+   "id": "funding-erasmus-mundus",
+   "title": "Erasmus Mundus Joint Master's",
+   "organisation": "European Commission",
+   "summary": "Funded joint master's degrees taught at universities in several European countries. Students from outside Europe can apply.",
+   "url": "https://erasmus-plus.ec.europa.eu",
+   "eligibility": "unclear",
+   "needs": [
+    "A bachelor's degree",
+    "Each programme's own application"
+   ],
+   "cost": "Free to apply"
+  },
+  {
+   "id": "funding-swedish-institute",
+   "title": "Swedish Institute Scholarships",
+   "organisation": "Swedish Institute",
+   "summary": "Scholarships for master's study in Sweden for selected countries. Check whether Nigeria is on the current list for your intake.",
+   "url": "https://si.se/en/apply/scholarships/",
+   "eligibility": "unclear",
+   "needs": [
+    "Admission to a Swedish master's programme",
+    "Leadership experience"
+   ],
+   "cost": "Free to apply"
+  },
+  {
+   "id": "funding-rotary-peace",
+   "title": "Rotary Peace Fellowships",
+   "organisation": "Rotary Foundation",
+   "summary": "Funded master's and professional certificate study in peace and development at partner universities.",
+   "url": "https://www.rotary.org/en/our-programs/peace-fellowships",
+   "eligibility": "unclear",
+   "needs": [
+    "Relevant work experience",
+    "Language skills for your programme"
+   ],
+   "cost": "Free to apply"
+  },
+  {
+   "id": "funding-solana-grants",
+   "title": "Solana Foundation grants",
+   "organisation": "Solana Foundation",
+   "summary": "Grants and funding for people building open-source projects and tools in the Solana ecosystem.",
+   "url": "https://solana.org/grants-funding",
+   "eligibility": "yes",
+   "needs": [
+    "A clear project idea",
+    "A short written application"
+   ],
+   "cost": "Free to apply"
+  },
+  {
+   "id": "funding-ethereum-esp",
+   "title": "Ethereum Foundation Ecosystem Support",
+   "organisation": "Ethereum Foundation",
+   "summary": "Funding and support for projects that help the Ethereum ecosystem. Some rounds are open calls and some are by request.",
+   "url": "https://esp.ethereum.foundation",
+   "eligibility": "yes",
+   "needs": [
+    "A project proposal",
+    "A way to show your work"
+   ],
+   "cost": "Free to apply"
+  },
+  {
+   "id": "funding-superteam-earn",
+   "title": "Superteam Earn",
+   "organisation": "Superteam",
+   "summary": "Paid bounties, freelance tasks and grants from crypto projects. Many are open to people anywhere, and some are limited to certain regions.",
+   "url": "https://earn.superteam.fun",
+   "eligibility": "unclear",
+   "needs": [
+    "A free account",
+    "Samples of your work"
+   ],
+   "cost": "Free to apply"
+  }
+ ]
+}

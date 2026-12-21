@@ -2,7 +2,7 @@
 
 A phone-first site of jobs, funding and free learning for Nigerians. No account, no database, no server to run.
 
-**Stage: step 2 of 6.** Jobs are real and refreshed every 15 minutes. Scholarships, grants and learning cards are still made-up examples (step 3). Plan: https://claude.ai/artifact/CC8d5sXmKnRDUfUNEvtikp
+**Stage: step 3 of 6.** Jobs are real and refreshed every 15 minutes. Scholarships, grants and free learning are a hand-picked list of official pages, checked for dead links every day. Their dates are not tracked: the site tells people to read the official page. Plan: https://claude.ai/artifact/CC8d5sXmKnRDUfUNEvtikp
 
 ## How it works
 
@@ -15,6 +15,9 @@ flowchart LR
   E --> F[Finished static pages]
   F --> G[GitHub Pages]
   G --> H[Your friend's phone]
+  J[content/*.json: hand-picked official pages] --> K[Daily link check]
+  K -->|dead links hidden| E
+  J --> E
   I[GitHub Actions every 15 minutes] -.runs.-> B
   I -.runs.-> E
   I -.runs.-> G
@@ -54,8 +57,11 @@ Every page shows when the data was collected. Nothing can be fresher than the so
 | `collector/config.py`, `errors.py`, `logs.py`, `models.py` | Settings checks, named errors with codes, JSON logs, the Job shape |
 | `src/jobs-data.ts` | Reads `data/jobs.json` and drops any record the site cannot trust |
 | `src/pages.ts`, `src/html.ts` | Draw the pages and make all text safe |
+| `content/funding.json`, `content/learn.json` | The hand-picked scholarship, grant and learning lists. Edit these to add or remove an item |
+| `collector/links.py` | Daily check that each official link still exists; hides it if the page is gone |
+| `src/content-data.ts` | Reads those lists and refuses unsafe or incomplete items |
 | `src/tips.ts` | The pro tips text (plain data; the page and tests read it) |
-| `src/sample-listings.ts` | Made-up funding and learning cards (and the old sample jobs for local preview) |
+| `src/sample-listings.ts` | Made-up listings used only for a local preview without internet |
 | `src/client/` | Search, matching and saved list in the browser |
 | `src/styles.css`, `src/fonts/` | Looks (midnight blue and ice blue) and the heading font |
 | `.github/workflows/refresh.yml` | The 15-minute job: collect, build, publish |
@@ -69,7 +75,7 @@ pip install -r requirements.txt -r requirements-dev.txt
 python -m pytest -q                      # collector tests
 python -m collector                      # collect real jobs into data/jobs.json
 npm test                                 # site tests (Node 22.18 or newer)
-node src/build.ts --jobs data/jobs.json  # build the site into dist/
+node src/build.ts --jobs data/jobs.json --content content  # build the site into dist/
 node src/build.ts                        # build with made-up jobs (no internet needed)
 ```
 

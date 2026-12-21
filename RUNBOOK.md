@@ -19,6 +19,7 @@ When something looks wrong, find the sentence below that matches.
 | `CIRCUIT_OPEN` | A board failed 3 times in a row, so we pause it for 5 minutes | Nothing. It resets itself |
 | `SOURCE_SHAPE_CHANGED` | A board's reply no longer looks the way we expect | The adapter in `collector/sources.py` needs updating. Other sources keep working |
 | `CONFIG_INVALID` / `CONFIG_BAD_URL` | `settings.json` has a mistake | Read the message; it names the setting |
+| `link_dead` (log event) | A scholarship or learning page returned 404 or 410 twice | The item is hidden automatically. Find the new official address and fix its `url` in `content/` |
 | `TOO_FEW_JOBS` | Fewer than `min_jobs_to_publish` jobs passed the rules | On purpose: the run fails and the old site stays live. Check the sources and rules |
 
 Site build errors: `LISTING_INVALID` means the build stopped on a bad or stale `data/jobs.json` (empty, not valid, or older than 48 hours). The old site stays live.
@@ -38,6 +39,10 @@ Site build errors: `LISTING_INVALID` means the build stopped on a bad or stale `
 | GitHub pauses the schedule | GitHub turns off scheduled runs after 60 days with no repository activity. Open Actions and press Enable, or push any small change |
 | A job link is hostile (`javascript:` and similar) | Rejected in the site build; only plain `https` links are shown |
 | Hosting restarts | There is no server to restart; pages are plain files |
+
+## Adding or changing scholarships and learning links
+
+Edit `content/funding.json` or `content/learn.json` (each item needs an `id`, `title`, `organisation`, `summary`, an official `https` `url` and the other fields shown there). The tests refuse unsafe or incomplete items. Use official pages only, and do not copy dates: they change every year.
 
 ## One-time setup after the first push
 

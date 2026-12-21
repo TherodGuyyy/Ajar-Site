@@ -9,6 +9,7 @@ from pathlib import Path
 from .config import load_settings
 from .errors import AjarError
 from .http import HttpClient
+from .links import check_all, load_items, write_links
 from .logs import log, setup_logging
 from .pipeline import load_state, run, write_outputs
 from .sources import build_sources
@@ -27,6 +28,9 @@ def main(env=os.environ, root: Path = ROOT, http=None, now: datetime | None = No
         state_path = root / "data" / "state.json"
         state = load_state(state_path)
         sources = build_sources(http or HttpClient(), settings, env.get("WEB3CAREER_TOKEN", "").strip())
+        # Link check first: cheap, and a failed jobs run must not stop it.
+        link_results = check_all(load_items(root / "content"), state, now)
+        write_links(root / "data" / "links.json", link_results, now)
         result = run(sources, settings, state, now)
         write_outputs(result, settings, now, root / "data" / "jobs.json", state_path, state)
     except AjarError as exc:
