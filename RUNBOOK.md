@@ -51,4 +51,4 @@ Edit `content/funding.json` or `content/learn.json` (each item needs an `id`, `t
 
 ## Not built yet (later steps)
 
-A report form, alerts to you when the site stales, a Nigerian jobs source, funding and learning sources (step 3).
+A report form, alerts to you when the site stales, a Nigerian jobs source, and live scholarship sources with real closing dates.
