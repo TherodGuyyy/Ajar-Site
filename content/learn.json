@@ -407,6 +407,43 @@
         "A computer"
       ],
       "cost": "Free"
+    },
+    {
+      "id": "learn-bbc-good-food-skills",
+      "title": "BBC Good Food: How to cook",
+      "organisation": "BBC Good Food",
+      "skill": "Baking and cooking",
+      "summary": "Short how-to guides for everyday cooking skills such as cutting, sauces and cooking meat and rice.",
+      "url": "https://www.bbcgoodfood.com/howto",
+      "needs": [
+        "A kitchen",
+        "Basic ingredients"
+      ],
+      "cost": "Free"
+    },
+    {
+      "id": "learn-alison-events",
+      "title": "Basics of Events Management",
+      "organisation": "Alison",
+      "skill": "Events and planning",
+      "summary": "A free course on planning events such as weddings and parties. A certificate may cost money.",
+      "url": "https://alison.com/course/fundamentals-of-events-management",
+      "needs": [
+        "A phone or computer"
+      ],
+      "cost": "Course is free. Certificate may cost money"
+    },
+    {
+      "id": "learn-alison-solar",
+      "title": "The Basic Concepts of Solar Energy",
+      "organisation": "Alison",
+      "skill": "Hands-on trades",
+      "summary": "A free introduction to how solar power works. It does not replace training before you work with electricity.",
+      "url": "https://alison.com/course/the-basic-concepts-of-solar-energy",
+      "needs": [
+        "A phone or computer"
+      ],
+      "cost": "Course is free. Certificate may cost money"
     }
   ]
 }

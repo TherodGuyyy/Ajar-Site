@@ -103,6 +103,26 @@ export const TIP_GROUPS: TipGroup[] = [
     ],
   },
   {
+    id: "skills",
+    title: "Turn a skill into income",
+    intro: "A hands-on skill can earn money without a job advert. Start small and be honest about what you can do.",
+    tips: [
+      {
+        title: "Learn one skill, then sell it to people you know",
+        body: "Pick one skill from the Learn page, such as baking, sewing, design or phone repair. Make five things, take clear photos, and offer them to friends and family first. Their reviews and referrals are your first proof.",
+      },
+      {
+        title: "Show your work on WhatsApp and Instagram",
+        body: "Post your photos with a price and how to order. A WhatsApp Business account lets you add a catalogue and quick replies. Reply fast and keep your word on delivery dates.",
+      },
+      {
+        title: "Say your price before you start",
+        body: "Write down what you will make, the price, the deposit and the delivery date. A clear note protects you and the customer, and it avoids arguments later.",
+        prompt: "Help me write a short, friendly price list and order message for my [skill, for example cake baking]. My prices are [prices]. I need [deposit] before I start and I deliver in [days].",
+      },
+    ],
+  },
+  {
     id: "ai",
     title: "Use AI well",
     intro: "An AI assistant is a good helper and a bad boss. You are the one who has to explain the CV.",
