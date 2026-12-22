@@ -52,3 +52,18 @@ Edit `content/funding.json` or `content/learn.json` (each item needs an `id`, `t
 ## Not built yet (later steps)
 
 A report form, alerts to you when the site stales, a Nigerian jobs source, and live scholarship sources with real closing dates.
+
+## Reports from readers
+
+Reports arrive by email (mosayo112@gmail.com) or Telegram (Therodguy). There is no server: each listing page opens a prefilled email.
+
+| Report | What to do |
+| --- | --- |
+| Expired or wrong job | Wait for the next refresh. If it stays, add the company to `blocking_phrases` or remove the source from `settings.json`. |
+| Possible scam | Pause the site with the repository variable `AJAR_PAUSED=1` if serious. Remove the source, then unpause. |
+| Curated link wrong | Edit the item in `content/funding.json` or `content/learn.json`. |
+| Removal request | Remove the item or company and push. Reply to confirm. |
+
+## Jooble (optional source)
+
+Without `JOOBLE_API_KEY` the source is skipped and the log says `source_not_configured`. A `403` means the key is wrong or for another country (`UPSTREAM_AUTH_FAILED`): request a Nigeria key. A `429` means the 100 requests a day were used: wait for midnight UTC. Only adverts that say remote or work from home are kept.

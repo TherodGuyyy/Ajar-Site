@@ -459,16 +459,70 @@ class OpenTrain:
                    salary=str(raw.get("pay") or "").strip())
 
 
+class Jooble:
+    """Jooble's official job-search API, asked for remote work open to people in Nigeria.
+
+    Needs a free key for Nigeria (ng.jooble.org/jobs-api-developer). The free plan allows
+    100 requests a day, so three searches every two hours uses 36. Most Nigerian adverts are
+    on-site, so only adverts that say remote or work from home are kept.
+    """
+
+    name, label = "jooble", "Jooble"
+    min_interval_hours = 2.0
+    URL = "https://jooble.org/api/"
+    SEARCHES = ("remote", "work from home", "remote customer support")
+    REMOTE_WORDS = ("remote", "work from home", "work-from-home", "home based", "home-based")
+
+    def __init__(self, http, api_key: str):
+        self._http = http
+        self._key = api_key
+
+    def fetch(self) -> list[Job]:
+        rows: list = []
+        for index, words in enumerate(self.SEARCHES):
+            if index:
+                self._http.sleep(1.0)
+            payload = self._http.request_json(
+                "POST", f"{self.URL}{self._key}", service=self.name, idempotent=False,
+                body={"keywords": words, "location": "Nigeria", "page": 1}, **POLITE)
+            found = payload.get("jobs") if isinstance(payload, dict) else None
+            if not isinstance(found, list):
+                raise DataValidationError(f"{self.name}: no 'jobs' list in reply",
+                                          code="SOURCE_SHAPE_CHANGED")
+            rows.extend(found)
+        remote = [row for row in rows if isinstance(row, dict) and self.is_remote(row)]
+        return parse_all(self.name, {"jobs": remote}, self.parse)
+
+    @classmethod
+    def is_remote(cls, raw: dict) -> bool:
+        text = " ".join(str(raw.get(k) or "") for k in ("title", "location", "snippet", "type")).lower()
+        return any(word in text for word in cls.REMOTE_WORDS)
+
+    @staticmethod
+    def parse(raw: dict) -> Job:
+        company = str(raw.get("company") or "").strip() or "Company not named"
+        return Job(source="jooble", title=_required(raw, "title"), company=company,
+                   url=_web_link(raw, "link"), description=strip_html(str(raw.get("snippet") or "")),
+                   published_at=parse_time(raw.get("updated")),
+                   location_text="Remote, open to Nigeria", locations=("Nigeria",),
+                   salary=str(raw.get("salary") or "").strip())
+
+
 BOARD_TYPES = (("greenhouse_boards", GreenhouseBoard), ("ashby_boards", AshbyBoard))
 
 
-def build_sources(http, profile: dict, web3career_token: str = "") -> list:
+def build_sources(http, profile: dict, web3career_token: str = "", jooble_key: str = "") -> list:
     boards = [board_type(http, board["token"], board["company"])
               for key, board_type in BOARD_TYPES
               for board in profile.get(key, [])]
     optional = [Web3Career(http, web3career_token)] if web3career_token else []
-    if not optional:
+    if not web3career_token:
         log(logging.INFO, "source_not_configured", source="web3career",
             detail="WEB3CAREER_TOKEN is not set, so web3.career is skipped")
+    if jooble_key:
+        optional.append(Jooble(http, jooble_key))
+    else:
+        log(logging.INFO, "source_not_configured", source="jooble",
+            detail="JOOBLE_API_KEY is not set, so Jooble is skipped")
     return [Remotive(http), Jobicy(http), Himalayas(http, profile["himalayas_searches"]),
             RemoteOK(http), OpenTrain(http), *optional, *boards]

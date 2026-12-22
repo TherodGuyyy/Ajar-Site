@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def main(env=os.environ, root: Path = ROOT, http=None, now: datetime | None = None) -> int:
-    setup_logging(env.get("LOG_LEVEL", "INFO"), (env.get("WEB3CAREER_TOKEN", ""),))
+    setup_logging(env.get("LOG_LEVEL", "INFO"), (env.get("WEB3CAREER_TOKEN", ""), env.get("JOOBLE_API_KEY", "")))
     if env.get("AJAR_PAUSED") == "1":  # kill switch: keep the site as it is
         log(logging.WARNING, "paused", detail="AJAR_PAUSED=1, nothing collected")
         return 0
@@ -27,7 +27,8 @@ def main(env=os.environ, root: Path = ROOT, http=None, now: datetime | None = No
         settings = load_settings(root / "settings.json")
         state_path = root / "data" / "state.json"
         state = load_state(state_path)
-        sources = build_sources(http or HttpClient(), settings, env.get("WEB3CAREER_TOKEN", "").strip())
+        sources = build_sources(http or HttpClient(), settings, env.get("WEB3CAREER_TOKEN", "").strip(),
+                                 env.get("JOOBLE_API_KEY", "").strip())
         # Link check first: cheap, and a failed jobs run must not stop it.
         link_results = check_all(load_items(root / "content"), state, now)
         write_links(root / "data" / "links.json", link_results, now)

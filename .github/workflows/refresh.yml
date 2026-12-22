@@ -33,6 +33,7 @@ jobs:
         env:
           AJAR_PAUSED: ${{ vars.AJAR_PAUSED }}
           WEB3CAREER_TOKEN: ${{ secrets.WEB3CAREER_TOKEN }}
+          JOOBLE_API_KEY: ${{ secrets.JOOBLE_API_KEY }}
         run: python -m collector
       - uses: actions/setup-node@v4
         with:

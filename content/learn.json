@@ -1,238 +1,412 @@
 {
- "items": [
-  {
-   "id": "learn-freecodecamp",
-   "title": "freeCodeCamp",
-   "organisation": "freeCodeCamp",
-   "skill": "Coding",
-   "summary": "Free, step-by-step coding lessons and certificates, from web pages to data and Python.",
-   "url": "https://www.freecodecamp.org/learn",
-   "needs": [
-    "A phone or computer",
-    "An internet connection"
-   ],
-   "cost": "Free"
-  },
-  {
-   "id": "learn-cs50",
-   "title": "CS50: Introduction to Computer Science",
-   "organisation": "Harvard University",
-   "skill": "Coding",
-   "summary": "A well-known free first course in computer science. It teaches how programs work, not just one language.",
-   "url": "https://cs50.harvard.edu/x/",
-   "needs": [
-    "A phone or computer",
-    "An internet connection"
-   ],
-   "cost": "Free"
-  },
-  {
-   "id": "learn-odin",
-   "title": "The Odin Project",
-   "organisation": "The Odin Project",
-   "skill": "Coding",
-   "summary": "A free path to learn web development by building real projects.",
-   "url": "https://www.theodinproject.com",
-   "needs": [
-    "A phone or computer",
-    "An internet connection"
-   ],
-   "cost": "Free"
-  },
-  {
-   "id": "learn-kaggle-learn",
-   "title": "Kaggle Learn",
-   "organisation": "Kaggle",
-   "skill": "Data and AI",
-   "summary": "Short free lessons on Python, data analysis, SQL and machine learning, with exercises in your browser.",
-   "url": "https://www.kaggle.com/learn",
-   "needs": [
-    "A phone or computer",
-    "An internet connection"
-   ],
-   "cost": "Free"
-  },
-  {
-   "id": "learn-google-ml",
-   "title": "Machine Learning Crash Course",
-   "organisation": "Google",
-   "skill": "Data and AI",
-   "summary": "A free introduction to machine learning from Google, with videos and exercises.",
-   "url": "https://developers.google.com/machine-learning/crash-course",
-   "needs": [
-    "A phone or computer",
-    "An internet connection"
-   ],
-   "cost": "Free"
-  },
-  {
-   "id": "learn-hf-learn",
-   "title": "Hugging Face Learn",
-   "organisation": "Hugging Face",
-   "skill": "Data and AI",
-   "summary": "Free courses on language models and AI tools, with hands-on practice.",
-   "url": "https://huggingface.co/learn",
-   "needs": [
-    "A phone or computer",
-    "An internet connection"
-   ],
-   "cost": "Free"
-  },
-  {
-   "id": "learn-deeplearning-short",
-   "title": "DeepLearning.AI short courses",
-   "organisation": "DeepLearning.AI",
-   "skill": "Data and AI",
-   "summary": "Short free courses on building with AI models. Good for learning how to write better prompts and apps.",
-   "url": "https://www.deeplearning.ai/short-courses/",
-   "needs": [
-    "A phone or computer",
-    "An internet connection"
-   ],
-   "cost": "Free"
-  },
-  {
-   "id": "learn-cyfrin-updraft",
-   "title": "Cyfrin Updraft",
-   "organisation": "Cyfrin",
-   "skill": "Web3",
-   "summary": "Free courses on Solidity, smart contract security and blockchain development.",
-   "url": "https://updraft.cyfrin.io",
-   "needs": [
-    "A phone or computer",
-    "An internet connection"
-   ],
-   "cost": "Free"
-  },
-  {
-   "id": "learn-cryptozombies",
-   "title": "CryptoZombies",
-   "organisation": "Loom Network",
-   "skill": "Web3",
-   "summary": "A free, game-style way to learn to write your first smart contract.",
-   "url": "https://cryptozombies.io",
-   "needs": [
-    "A phone or computer",
-    "An internet connection"
-   ],
-   "cost": "Free"
-  },
-  {
-   "id": "learn-solana-dev",
-   "title": "Solana Developers",
-   "organisation": "Solana Foundation",
-   "skill": "Web3",
-   "summary": "Free guides and courses for building on Solana.",
-   "url": "https://solana.com/developers",
-   "needs": [
-    "A phone or computer",
-    "An internet connection"
-   ],
-   "cost": "Free"
-  },
-  {
-   "id": "learn-ms-learn",
-   "title": "Microsoft Learn",
-   "organisation": "Microsoft",
-   "skill": "Office and business",
-   "summary": "Free lessons on Excel, Microsoft 365, Azure and many other tools, with exercises.",
-   "url": "https://learn.microsoft.com/en-us/training/",
-   "needs": [
-    "A phone or computer",
-    "An internet connection"
-   ],
-   "cost": "Free"
-  },
-  {
-   "id": "learn-hubspot-academy",
-   "title": "HubSpot Academy",
-   "organisation": "HubSpot",
-   "skill": "Office and business",
-   "summary": "Free courses and certificates in customer service, sales, marketing and social media.",
-   "url": "https://academy.hubspot.com",
-   "needs": [
-    "A phone or computer",
-    "An internet connection"
-   ],
-   "cost": "Free"
-  },
-  {
-   "id": "learn-netacad",
-   "title": "Cisco Networking Academy",
-   "organisation": "Cisco",
-   "skill": "Office and business",
-   "summary": "Free self-paced courses on networking, cybersecurity and IT support.",
-   "url": "https://www.netacad.com",
-   "needs": [
-    "A phone or computer",
-    "An internet connection"
-   ],
-   "cost": "Free"
-  },
-  {
-   "id": "learn-tech-writing",
-   "title": "Google Technical Writing",
-   "organisation": "Google",
-   "skill": "Writing and language",
-   "summary": "Short free courses on writing clearly for work. Useful for emails, reports and documentation.",
-   "url": "https://developers.google.com/tech-writing",
-   "needs": [
-    "A phone or computer",
-    "An internet connection"
-   ],
-   "cost": "Free"
-  },
-  {
-   "id": "learn-bbc-english",
-   "title": "BBC Learning English",
-   "organisation": "BBC",
-   "skill": "Writing and language",
-   "summary": "Free lessons and practice to improve everyday and work English.",
-   "url": "https://www.bbc.co.uk/learningenglish",
-   "needs": [
-    "A phone or computer",
-    "An internet connection"
-   ],
-   "cost": "Free"
-  },
-  {
-   "id": "learn-khan",
-   "title": "Khan Academy",
-   "organisation": "Khan Academy",
-   "skill": "School subjects",
-   "summary": "Free lessons and practice in maths, science and more, from basics to advanced.",
-   "url": "https://www.khanacademy.org",
-   "needs": [
-    "A phone or computer",
-    "An internet connection"
-   ],
-   "cost": "Free"
-  },
-  {
-   "id": "learn-mit-ocw",
-   "title": "MIT OpenCourseWare",
-   "organisation": "Massachusetts Institute of Technology",
-   "skill": "School subjects",
-   "summary": "Free course materials from MIT in many subjects: notes, assignments and sometimes videos.",
-   "url": "https://ocw.mit.edu",
-   "needs": [
-    "A phone or computer",
-    "An internet connection"
-   ],
-   "cost": "Free"
-  },
-  {
-   "id": "learn-alison",
-   "title": "Alison",
-   "organisation": "Alison",
-   "skill": "School subjects",
-   "summary": "Free online courses in many fields. Certificates may cost money, but learning is free.",
-   "url": "https://alison.com",
-   "needs": [
-    "A phone or computer",
-    "An internet connection"
-   ],
-   "cost": "Free"
-  }
- ]
+  "items": [
+    {
+      "id": "learn-freecodecamp",
+      "title": "freeCodeCamp",
+      "organisation": "freeCodeCamp",
+      "skill": "Coding",
+      "summary": "Free, step-by-step coding lessons and certificates, from web pages to data and Python.",
+      "url": "https://www.freecodecamp.org/learn",
+      "needs": [
+        "A phone or computer",
+        "An internet connection"
+      ],
+      "cost": "Free"
+    },
+    {
+      "id": "learn-cs50",
+      "title": "CS50: Introduction to Computer Science",
+      "organisation": "Harvard University",
+      "skill": "Coding",
+      "summary": "A well-known free first course in computer science. It teaches how programs work, not just one language.",
+      "url": "https://cs50.harvard.edu/x/",
+      "needs": [
+        "A phone or computer",
+        "An internet connection"
+      ],
+      "cost": "Free"
+    },
+    {
+      "id": "learn-odin",
+      "title": "The Odin Project",
+      "organisation": "The Odin Project",
+      "skill": "Coding",
+      "summary": "A free path to learn web development by building real projects.",
+      "url": "https://www.theodinproject.com",
+      "needs": [
+        "A phone or computer",
+        "An internet connection"
+      ],
+      "cost": "Free"
+    },
+    {
+      "id": "learn-kaggle-learn",
+      "title": "Kaggle Learn",
+      "organisation": "Kaggle",
+      "skill": "Data and AI",
+      "summary": "Short free lessons on Python, data analysis, SQL and machine learning, with exercises in your browser.",
+      "url": "https://www.kaggle.com/learn",
+      "needs": [
+        "A phone or computer",
+        "An internet connection"
+      ],
+      "cost": "Free"
+    },
+    {
+      "id": "learn-google-ml",
+      "title": "Machine Learning Crash Course",
+      "organisation": "Google",
+      "skill": "Data and AI",
+      "summary": "A free introduction to machine learning from Google, with videos and exercises.",
+      "url": "https://developers.google.com/machine-learning/crash-course",
+      "needs": [
+        "A phone or computer",
+        "An internet connection"
+      ],
+      "cost": "Free"
+    },
+    {
+      "id": "learn-hf-learn",
+      "title": "Hugging Face Learn",
+      "organisation": "Hugging Face",
+      "skill": "Data and AI",
+      "summary": "Free courses on language models and AI tools, with hands-on practice.",
+      "url": "https://huggingface.co/learn",
+      "needs": [
+        "A phone or computer",
+        "An internet connection"
+      ],
+      "cost": "Free"
+    },
+    {
+      "id": "learn-deeplearning-short",
+      "title": "DeepLearning.AI short courses",
+      "organisation": "DeepLearning.AI",
+      "skill": "Data and AI",
+      "summary": "Short free courses on building with AI models. Good for learning how to write better prompts and apps.",
+      "url": "https://www.deeplearning.ai/short-courses/",
+      "needs": [
+        "A phone or computer",
+        "An internet connection"
+      ],
+      "cost": "Free"
+    },
+    {
+      "id": "learn-cyfrin-updraft",
+      "title": "Cyfrin Updraft",
+      "organisation": "Cyfrin",
+      "skill": "Web3",
+      "summary": "Free courses on Solidity, smart contract security and blockchain development.",
+      "url": "https://updraft.cyfrin.io",
+      "needs": [
+        "A phone or computer",
+        "An internet connection"
+      ],
+      "cost": "Free"
+    },
+    {
+      "id": "learn-cryptozombies",
+      "title": "CryptoZombies",
+      "organisation": "Loom Network",
+      "skill": "Web3",
+      "summary": "A free, game-style way to learn to write your first smart contract.",
+      "url": "https://cryptozombies.io",
+      "needs": [
+        "A phone or computer",
+        "An internet connection"
+      ],
+      "cost": "Free"
+    },
+    {
+      "id": "learn-solana-dev",
+      "title": "Solana Developers",
+      "organisation": "Solana Foundation",
+      "skill": "Web3",
+      "summary": "Free guides and courses for building on Solana.",
+      "url": "https://solana.com/developers",
+      "needs": [
+        "A phone or computer",
+        "An internet connection"
+      ],
+      "cost": "Free"
+    },
+    {
+      "id": "learn-ms-learn",
+      "title": "Microsoft Learn",
+      "organisation": "Microsoft",
+      "skill": "Office and business",
+      "summary": "Free lessons on Excel, Microsoft 365, Azure and many other tools, with exercises.",
+      "url": "https://learn.microsoft.com/en-us/training/",
+      "needs": [
+        "A phone or computer",
+        "An internet connection"
+      ],
+      "cost": "Free"
+    },
+    {
+      "id": "learn-hubspot-academy",
+      "title": "HubSpot Academy",
+      "organisation": "HubSpot",
+      "skill": "Office and business",
+      "summary": "Free courses and certificates in customer service, sales, marketing and social media.",
+      "url": "https://academy.hubspot.com",
+      "needs": [
+        "A phone or computer",
+        "An internet connection"
+      ],
+      "cost": "Free"
+    },
+    {
+      "id": "learn-netacad",
+      "title": "Cisco Networking Academy",
+      "organisation": "Cisco",
+      "skill": "Office and business",
+      "summary": "Free self-paced courses on networking, cybersecurity and IT support.",
+      "url": "https://www.netacad.com",
+      "needs": [
+        "A phone or computer",
+        "An internet connection"
+      ],
+      "cost": "Free"
+    },
+    {
+      "id": "learn-tech-writing",
+      "title": "Google Technical Writing",
+      "organisation": "Google",
+      "skill": "Writing and language",
+      "summary": "Short free courses on writing clearly for work. Useful for emails, reports and documentation.",
+      "url": "https://developers.google.com/tech-writing",
+      "needs": [
+        "A phone or computer",
+        "An internet connection"
+      ],
+      "cost": "Free"
+    },
+    {
+      "id": "learn-bbc-english",
+      "title": "BBC Learning English",
+      "organisation": "BBC",
+      "skill": "Writing and language",
+      "summary": "Free lessons and practice to improve everyday and work English.",
+      "url": "https://www.bbc.co.uk/learningenglish",
+      "needs": [
+        "A phone or computer",
+        "An internet connection"
+      ],
+      "cost": "Free"
+    },
+    {
+      "id": "learn-khan",
+      "title": "Khan Academy",
+      "organisation": "Khan Academy",
+      "skill": "School subjects",
+      "summary": "Free lessons and practice in maths, science and more, from basics to advanced.",
+      "url": "https://www.khanacademy.org",
+      "needs": [
+        "A phone or computer",
+        "An internet connection"
+      ],
+      "cost": "Free"
+    },
+    {
+      "id": "learn-mit-ocw",
+      "title": "MIT OpenCourseWare",
+      "organisation": "Massachusetts Institute of Technology",
+      "skill": "School subjects",
+      "summary": "Free course materials from MIT in many subjects: notes, assignments and sometimes videos.",
+      "url": "https://ocw.mit.edu",
+      "needs": [
+        "A phone or computer",
+        "An internet connection"
+      ],
+      "cost": "Free"
+    },
+    {
+      "id": "learn-alison",
+      "title": "Alison",
+      "organisation": "Alison",
+      "skill": "School subjects",
+      "summary": "Free online courses in many fields. Certificates may cost money, but learning is free.",
+      "url": "https://alison.com",
+      "needs": [
+        "A phone or computer",
+        "An internet connection"
+      ],
+      "cost": "Free"
+    },
+    {
+      "id": "learn-king-arthur",
+      "title": "King Arthur Baking: Learn",
+      "organisation": "King Arthur Baking",
+      "skill": "Baking and cooking",
+      "summary": "Free guides and recipes that teach bread, cakes and pastry step by step, with the reasons behind each step.",
+      "url": "https://www.kingarthurbaking.com/learn",
+      "needs": [
+        "An oven or stove",
+        "Basic ingredients"
+      ],
+      "cost": "Free"
+    },
+    {
+      "id": "learn-preppy-kitchen",
+      "title": "Preppy Kitchen",
+      "organisation": "Preppy Kitchen (YouTube)",
+      "skill": "Baking and cooking",
+      "summary": "A video channel with clear lessons on cakes, cupcakes and decorating. It is a channel of videos, not a structured course.",
+      "url": "https://www.youtube.com/@PreppyKitchen",
+      "needs": [
+        "An oven",
+        "Data for video"
+      ],
+      "cost": "Free"
+    },
+    {
+      "id": "learn-candlescience",
+      "title": "CandleScience: Learn",
+      "organisation": "CandleScience",
+      "skill": "Candle making",
+      "summary": "Free guides to wax types, wicks, scents and safe candle making. Read the safety pages before you start.",
+      "url": "https://www.candlescience.com/learn/",
+      "needs": [
+        "Wax, wicks and containers",
+        "A way to melt wax safely"
+      ],
+      "cost": "Free"
+    },
+    {
+      "id": "learn-lisa-eldridge",
+      "title": "Lisa Eldridge",
+      "organisation": "Lisa Eldridge (YouTube)",
+      "skill": "Makeup and beauty",
+      "summary": "A professional makeup artist explains skin, tools and technique in long, calm videos. A channel of videos, not a course.",
+      "url": "https://www.youtube.com/@LisaEldridgeMakeup",
+      "needs": [
+        "Makeup and brushes",
+        "Data for video"
+      ],
+      "cost": "Free"
+    },
+    {
+      "id": "learn-professor-pincushion",
+      "title": "Professor Pincushion",
+      "organisation": "Professor Pincushion (YouTube)",
+      "skill": "Sewing and fashion",
+      "summary": "Beginner sewing lessons, from threading a machine to making simple clothes. A channel of videos, not a course.",
+      "url": "https://www.youtube.com/@ProfessorPincushion",
+      "needs": [
+        "Needle and thread or a sewing machine",
+        "Fabric"
+      ],
+      "cost": "Free"
+    },
+    {
+      "id": "learn-ifixit",
+      "title": "iFixit repair guides",
+      "organisation": "iFixit",
+      "skill": "Phone and device repair",
+      "summary": "Free step-by-step guides with photos for repairing phones, laptops and other devices. Take care with batteries.",
+      "url": "https://www.ifixit.com/Guide",
+      "needs": [
+        "Small repair tools",
+        "A device you can practise on"
+      ],
+      "cost": "Free"
+    },
+    {
+      "id": "learn-canva-design-school",
+      "title": "Canva Design School",
+      "organisation": "Canva",
+      "skill": "Design and video",
+      "summary": "Free lessons on logos, posters, social media graphics and presentations. You can practise with Canva's free plan.",
+      "url": "https://www.canva.com/designschool/",
+      "needs": [
+        "A phone with a camera"
+      ],
+      "cost": "Free"
+    },
+    {
+      "id": "learn-google-skillshop",
+      "title": "Google Skillshop",
+      "organisation": "Google",
+      "skill": "Digital marketing",
+      "summary": "Free lessons and certificates on online adverts and analytics, the skills small businesses hire for.",
+      "url": "https://skillshop.withgoogle.com/",
+      "needs": [
+        "A Google account"
+      ],
+      "cost": "Free"
+    },
+    {
+      "id": "learn-meta-blueprint",
+      "title": "Meta Blueprint",
+      "organisation": "Meta",
+      "skill": "Digital marketing",
+      "summary": "Free courses on advertising and selling on Facebook and Instagram. Certificates may cost money.",
+      "url": "https://www.facebook.com/business/learn",
+      "needs": [
+        "A Facebook account"
+      ],
+      "cost": "Courses are free. Exams may cost money"
+    },
+    {
+      "id": "learn-accountingcoach",
+      "title": "AccountingCoach",
+      "organisation": "AccountingCoach",
+      "skill": "Business and money",
+      "summary": "Free lessons on bookkeeping and accounting basics, useful for running a small business or applying for office jobs.",
+      "url": "https://www.accountingcoach.com/",
+      "needs": [
+        "A phone or computer"
+      ],
+      "cost": "Free"
+    },
+    {
+      "id": "learn-khan-finance",
+      "title": "Khan Academy: Finance and capital markets",
+      "organisation": "Khan Academy",
+      "skill": "Business and money",
+      "summary": "Free lessons on interest, saving, borrowing and how markets work, in plain language.",
+      "url": "https://www.khanacademy.org/economics-finance-domain",
+      "needs": [
+        "A phone or computer"
+      ],
+      "cost": "Free"
+    },
+    {
+      "id": "learn-duolingo",
+      "title": "Duolingo",
+      "organisation": "Duolingo",
+      "skill": "Languages",
+      "summary": "Short daily lessons in Spanish, French, German and more. Speaking another language opens support and translation work.",
+      "url": "https://www.duolingo.com/",
+      "needs": [
+        "A phone"
+      ],
+      "cost": "Free"
+    },
+    {
+      "id": "learn-dpschool",
+      "title": "Photography basics",
+      "organisation": "Digital Photography School",
+      "skill": "Photography and video",
+      "summary": "Free tutorials on light, framing and editing that you can practise with a phone camera.",
+      "url": "https://digital-photography-school.com/",
+      "needs": [
+        "A phone with a camera"
+      ],
+      "cost": "Free"
+    },
+    {
+      "id": "learn-davinci-resolve",
+      "title": "DaVinci Resolve training",
+      "organisation": "Blackmagic Design",
+      "skill": "Photography and video",
+      "summary": "Free official lessons for editing video. It needs a computer that can run the free editor.",
+      "url": "https://www.blackmagicdesign.com/products/davinciresolve/training",
+      "needs": [
+        "A computer"
+      ],
+      "cost": "Free"
+    }
+  ]
 }

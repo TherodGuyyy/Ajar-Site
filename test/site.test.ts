@@ -61,8 +61,23 @@ test("every link between pages points to a page that exists", () => {
   }
 });
 
-test("no page links outside the site while the data is fake", () => {
-  for (const html of buildPages(samples(), NOW, false).values()) assert.ok(!/href="(https?:|\/\/|mailto:)/.test(html));
+test("no page links outside the site while the data is fake, except the report links", () => {
+  for (const html of buildPages(samples(), NOW, false).values()) {
+    const outside = [...html.matchAll(/href="((?:https?:|\/\/|mailto:)[^"]*)"/g)].map((m) => m[1] as string);
+    for (const link of outside) assert.ok(link.startsWith("mailto:mosayo112@gmail.com?") || link === "https://t.me/Therodguy", link);
+  }
+});
+
+test("every listing and the help page offer a way to report a problem", () => {
+  const pages = buildPages(samples(), NOW, false);
+  const listing = [...pages].find(([name]) => name.startsWith("listing-") || name.includes("job-"));
+  assert.ok(listing, "a listing page exists");
+  for (const html of [listing[1], pages.get("privacy.html") ?? ""]) {
+    assert.match(html, /Report a problem|report a problem/);
+    assert.match(html, /mailto:mosayo112@gmail\.com/);
+    assert.match(html, /t\.me\/Therodguy/);
+  }
+  assert.doesNotMatch([...pages.values()].join(""), /does not work in this preview/);
 });
 
 test("a failed build leaves the last good site alone", async () => {

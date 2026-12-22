@@ -35,6 +35,7 @@ The run starts every 15 minutes, but each source is only asked as often as its o
 | Source | Asked at most |
 |---|---|
 | Company career pages (Greenhouse, Ashby), OpenTrain | every 15 minutes |
+| Jooble (Nigeria, remote adverts only) | every 2 hours, to stay inside the free 100 requests a day |
 | Jobicy | every hour |
 | Remotive | every 6 hours (their limit is about 4 a day) |
 | RemoteOK | every 5 hours |
@@ -85,6 +86,7 @@ node src/build.ts                        # build with made-up jobs (no internet 
 |---|---|---|
 | `AJAR_PAUSED` | Repository variable (Settings, Variables) | Set to `1` to stop collecting. The site stays as it is |
 | `WEB3CAREER_TOKEN` | Repository secret, optional | Turns on the web3.career source |
+| `JOOBLE_API_KEY` | Repository secret, optional | Turns on the Jooble source. Request a free key for Nigeria at ng.jooble.org/jobs-api-developer |
 | `LOG_LEVEL` | Environment, optional | DEBUG, INFO, WARN or ERROR |
 
 No secret is needed to run the main version.

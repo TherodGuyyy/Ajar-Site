@@ -78,3 +78,34 @@ def test_unreadable_dates_become_none():
     assert parse_time("yesterday") is None
     assert parse_time(None) is None
     assert parse_time(1795000000000) == parse_time(1795000000)
+
+
+JOOBLE_REMOTE = {"title": "Remote Support Agent", "company": "Acme", "link": "https://jooble.org/desc/1",
+                 "snippet": "<b>Help</b> customers", "updated": "2026-12-20T10:00:00.0000000",
+                 "location": "Lagos", "salary": "", "type": ""}
+JOOBLE_ONSITE = {"title": "Driver", "company": "B", "link": "https://jooble.org/desc/2",
+                 "snippet": "Drive a van in Lagos", "updated": "2026-12-20T10:00:00", "location": "Lagos"}
+
+
+def test_jooble_keeps_only_remote_and_asks_politely():
+    from collector.sources import Jooble
+    http = StubHttp(*[{"jobs": [JOOBLE_REMOTE, JOOBLE_ONSITE]}] * 3)
+    jobs = Jooble(http, "KEY").fetch()
+    assert len(jobs) == 3 and all(j.title == "Remote Support Agent" for j in jobs)
+    assert jobs[0].locations == ("Nigeria",) and jobs[0].description == "Help customers"
+    assert len(http.calls) == 3 and http.calls[0]["body"]["location"] == "Nigeria"
+    assert http.calls[0]["idempotent"] is False
+
+
+def test_jooble_changed_reply_shape_is_reported():
+    from collector.sources import Jooble
+    with pytest.raises(DataValidationError) as info:
+        Jooble(StubHttp({"unexpected": 1}), "KEY").fetch()
+    assert info.value.code == "SOURCE_SHAPE_CHANGED"
+
+
+def test_jooble_is_skipped_without_a_key_and_never_logs_it():
+    from collector.sources import build_sources
+    profile = {"himalayas_searches": [], "greenhouse_boards": [], "ashby_boards": []}
+    assert "jooble" not in [s.name for s in build_sources(StubHttp(), profile)]
+    assert "jooble" in [s.name for s in build_sources(StubHttp(), profile, jooble_key="K")]

@@ -105,7 +105,7 @@ function homePage(jobs: number, funding: number, learn: number, real: boolean, r
 </div></section>
 <div class="wrap home-body"><h2>Pick a door</h2>
 <ul class="doorways">
-${door("jobs.html", "plum", "Jobs", "Foreign remote work. Nigerian jobs are not included yet.", `${jobs} ${real ? "jobs, checked every 15 minutes" : "sample jobs"}`)}
+${door("jobs.html", "plum", "Jobs", "Remote work you can do from Nigeria.", `${jobs} ${real ? "jobs, checked every 15 minutes" : "sample jobs"}`)}
 ${door("funding.html", "coral", "Scholarships and grants", realContent ? "Official programmes. Always check this year's dates." : "Open ones first. Closed ones are clearly marked.", `${funding} ${realContent ? "programmes" : "sample listings"}`)}
 ${door("learn.html", "jade", "Learn free", "Pick a skill and start.", `${learn} ${realContent ? "free places to learn" : "sample places"}`)}
 </ul></div>`;
@@ -113,7 +113,7 @@ ${door("learn.html", "jade", "Learn free", "Pick a skill and start.", `${learn} 
 
 function jobsPage(jobs: Job[], fields: string[], now: number, ctx: SiteContext): string {
   const checked = ctx.realJobs && ctx.checkedAt !== null ? ` Last checked ${checkedText(ctx.checkedAt)}.` : "";
-  return `<h1>Jobs</h1><p class="lead">This first test has foreign remote jobs only.${checked}</p>
+  return `<h1>Jobs</h1><p class="lead">Remote jobs you can do from Nigeria, mostly from companies abroad.${checked}</p>
 <form id="job-filters">
 <label for="query">Search<input type="search" id="query" name="query" placeholder="e.g. writer, support" autocomplete="off"></label>
 ${check("openOnly", "Only jobs open to Nigerians")}
@@ -160,7 +160,10 @@ function fundingPage(items: Funding[], now: number, realContent: boolean): strin
 }
 
 function learnPage(items: Learn[], now: number): string {
-  return `<h1>Learn free</h1><p class="lead">Pick one skill and take a first lesson.</p>${cards(items, now)}`;
+  const groups = new Map<string, Learn[]>();
+  for (const item of items) groups.set(item.skill, [...(groups.get(item.skill) ?? []), item]);
+  const sections = [...groups].map(([skill, list]) => `<h2>${e(skill)}</h2>${cards(list, now)}`).join("");
+  return `<h1>Learn free</h1><p class="lead">Pick one skill and take a first lesson. Many of these skills can also earn money.</p>${sections}`;
 }
 
 function savedPage(items: Listing[], now: number): string {
@@ -203,8 +206,24 @@ ${warningBox(item)}<p>${e(item.summary)}</p>${real && isJob ? '<p class="lead">B
 ${applyUrl ? `<a class="button secondary apply" href="${e(applyUrl)}" target="_blank" rel="noopener noreferrer nofollow">${isJob ? "Open the original advert" : "Open the official page"}</a>` : `<a class="button secondary apply" href="sample-apply.html">Try the apply button</a>`}
 </div>
 <p id="action-message" role="status"></p>
-<details><summary>Report a problem</summary><p>Reporting does not work in this preview yet. Tell the person who sent you this page.</p></details>
+${reportBox(item)}
 </article>`;
+}
+
+const REPORT_EMAIL = "mosayo112@gmail.com";
+const REPORT_TELEGRAM = "https://t.me/Therodguy";
+
+/** No server needed: the email app opens with the listing already named, or the person uses Telegram. */
+function reportBox(item?: Listing, plain = false): string {
+  const about = item ? `${item.title} (${item.organisation}, ${item.id})` : "the Ajar site";
+  const subject = encodeURIComponent(item ? `Ajar problem: ${item.title}` : "Ajar problem");
+  const body = encodeURIComponent(`About: ${about}\n\nWhat is wrong (for example: expired, looks like a scam, link broken, wrong details):\n`);
+  const links = `<p><a class="button secondary" href="mailto:${REPORT_EMAIL}?subject=${subject}&amp;body=${body}">Send an email</a>
+<a class="button secondary" href="${REPORT_TELEGRAM}" target="_blank" rel="noopener noreferrer">Message on Telegram</a></p>`;
+  if (plain) return links;
+  return `<details class="report"><summary>Report a problem</summary>
+<p>Tell us what is wrong. We read every report.</p>
+${links}</details>`;
 }
 
 function warningBox(item: Listing): string {
@@ -248,9 +267,12 @@ const HOW_WE_CHECK = `<h1>How we check</h1>
 <ul><li>Someone asks you to pay to apply or to get a job.</li><li>Someone asks for a wallet recovery phrase, password or one-time code.</li><li>Someone asks for bank or ID details before any proper hiring step.</li><li>Pay or success is guaranteed and sounds too good to be true.</li></ul>`;
 
 const PRIVACY = `<h1>Privacy and help</h1>
-<p>This preview has no Ajar account and no Ajar database. Your saved list stays in this browser. Your matching answers are only used while the page is open. The service hosting this preview has its own privacy practices.</p>
+<p>Ajar has no account and no database of its own. Your saved list stays in this browser. Your matching answers are only used while the page is open. The service hosting this site has its own privacy practices.</p>
 <p>Do not type private details such as passwords, ID numbers or bank details into the search box.</p>
-<h2>Need help?</h2><p>Tell the person who sent you this page. A report form and a way to ask for removal will come before the friend test.</p>`;
+<h2>Report a problem or ask for removal</h2>
+<p>Found an expired job, a possible scam, a broken link or wrong details? Or want a listing about you or your organisation taken down? Tell us. Say which listing and what is wrong.</p>
+${reportBox(undefined, true)}
+<p>If you email, you share your email address with the person running Ajar. It is only used to reply.</p>`;
 
 export function buildPages(listings: Listing[], now: number, preview: boolean, ctx: SiteContext = SAMPLE_CONTEXT): Map<string, string> {
   const jobs = liveJobs(listings, now);

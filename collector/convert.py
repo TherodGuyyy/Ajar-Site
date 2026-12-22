@@ -7,7 +7,8 @@ from .models import Job
 from .sources import strip_html
 
 SOURCE_LABELS = {"remotive": "Remotive", "jobicy": "Jobicy", "himalayas": "Himalayas",
-                 "remoteok": "RemoteOK", "opentrain": "OpenTrain", "web3career": "web3.career"}
+                 "remoteok": "RemoteOK", "opentrain": "OpenTrain", "web3career": "web3.career",
+                 "jooble": "Jooble"}
 NO_SUMMARY = "Open the original advert to read the full details."
 
 
