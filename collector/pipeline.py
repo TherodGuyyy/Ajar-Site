@@ -130,6 +130,14 @@ def run(sources, settings: dict, state: dict, now: datetime) -> RunResult:
     return result
 
 
+def save_state(path: Path, state: dict) -> None:
+    """Write the memory file atomically, so a crash never leaves half a file."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(json.dumps(state, indent=1, ensure_ascii=False), encoding="utf-8")
+    temporary.replace(path)
+
+
 def write_outputs(result: RunResult, settings: dict, now: datetime, data_path: Path,
                   state_path: Path, state: dict) -> None:
     if len(result.listings) < settings["min_jobs_to_publish"]:

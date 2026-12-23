@@ -1,3 +1,4 @@
+import { ALERT_FIELDS } from "./client/account-api.ts";
 import { escapeHtml as e, renderPage, safeJson } from "./html.ts";
 import { fundingStatus, hideAfter, liveJobs, toIndexEntry } from "./rules.ts";
 import { ALL_SKILLS, SKILL_GROUPS } from "./skills.ts";
@@ -210,6 +211,48 @@ ${reportBox(item)}
 </article>`;
 }
 
+function accountPage(): string {
+  const chips = ALERT_FIELDS.map((field, index) =>
+    `<label class="chip"><input type="checkbox" name="alert-field" id="alert-field-${index}" value="${e(field)}"><span>${e(field)}</span></label>`).join("");
+  return `<h1>Email alerts</h1>
+<p class="lead">Get a short email when new jobs are added. This is optional. You can use all of Ajar without an account.</p>
+<p class="notice" data-account="off" hidden>Email alerts are not switched on yet.</p>
+<section data-account="signed-out" hidden>
+<form id="account-email-form" novalidate>
+<label for="account-email">Your email address<input type="email" id="account-email" name="email" autocomplete="email" inputmode="email" required></label>
+<button type="submit">Send me a code</button>
+</form>
+<form id="account-code-form" novalidate hidden>
+<label for="account-code">The code from your email<input type="text" id="account-code" name="code" autocomplete="one-time-code" inputmode="numeric" maxlength="12" required></label>
+<button type="submit">Sign in</button>
+<button type="button" class="quiet" id="account-back">Use a different email</button>
+</form>
+<p class="org">There is no password. We email you a code each time you sign in.</p>
+</section>
+<section data-account="signed-in" hidden>
+<p>Signed in as <strong id="account-who"></strong></p>
+<form id="account-prefs">
+<fieldset><legend>Which kinds of jobs? Tick none to get every kind.</legend><div class="chips">${chips}</div></fieldset>
+<label class="check" for="account-consent"><input type="checkbox" id="account-consent" name="consent">Yes, email me when new jobs are added. I can stop at any time.</label>
+<button type="submit">Save my choice</button>
+</form>
+<p><button type="button" class="quiet" id="account-stop">Stop emails and delete my details</button> <button type="button" class="quiet" id="account-signout">Sign out</button></p>
+</section>
+<p id="account-message" role="status"></p>
+<h2>What we keep</h2>
+<p>Only your email address, the job types you ticked and the time you agreed. We use them to send job alerts and for nothing else. We never sell or share them. Every email has a link that stops alerts and deletes your details.</p>`;
+}
+
+function unsubscribePage(): string {
+  return `<h1>Stop email alerts</h1>
+<p class="notice" data-account="off" hidden>Email alerts are not switched on, so there is nothing to stop.</p>
+<section data-account="unsubscribe" hidden>
+<p class="lead">Press the button to stop all Ajar emails and delete your details.</p>
+<button type="button" id="unsubscribe-now">Stop emails and delete my details</button>
+</section>
+<p id="account-message" role="status"></p>`;
+}
+
 const REPORT_EMAIL = "mosayo112@gmail.com";
 const REPORT_TELEGRAM = "https://t.me/Therodguy";
 
@@ -267,7 +310,7 @@ const HOW_WE_CHECK = `<h1>How we check</h1>
 <ul><li>Someone asks you to pay to apply or to get a job.</li><li>Someone asks for a wallet recovery phrase, password or one-time code.</li><li>Someone asks for bank or ID details before any proper hiring step.</li><li>Pay or success is guaranteed and sounds too good to be true.</li></ul>`;
 
 const PRIVACY = `<h1>Privacy and help</h1>
-<p>Ajar has no account and no database of its own. Your saved list stays in this browser. Your matching answers are only used while the page is open. The service hosting this site has its own privacy practices.</p>
+<p>Your saved list stays in this browser. An account is optional and only needed for email alerts: if you choose alerts, we keep your email address, the job types you ticked and when you agreed, and you can delete them any time on the alerts page or from the link in any email. Your matching answers are only used while the page is open. The service hosting this site has its own privacy practices.</p>
 <p>Do not type private details such as passwords, ID numbers or bank details into the search box.</p>
 <h2>Report a problem or ask for removal</h2>
 <p>Found an expired job, a possible scam, a broken link or wrong details? Or want a listing about you or your organisation taken down? Tell us. Say which listing and what is wrong.</p>
@@ -297,6 +340,8 @@ export function buildPages(listings: Listing[], now: number, preview: boolean, c
   add("saved.html", "Saved - Ajar", "saved", savedPage(shown, now), "saved.html");
   add("tips.html", "Pro tips - Ajar", "tips", tipsPage(), "tips.html");
   add("how-we-check.html", "How we check - Ajar", "info", ctx.realJobs ? howWeCheckLive(Boolean(ctx.realContent)) : HOW_WE_CHECK);
+  add("alerts.html", "Email alerts - Ajar", "alerts", accountPage());
+  add("unsubscribe.html", "Stop email alerts - Ajar", "unsubscribe", unsubscribePage());
   add("privacy.html", "Privacy and help - Ajar", "info", PRIVACY);
   add("404.html", "Page not found - Ajar", "info", NOT_FOUND);
   add("sample-apply.html", "Sample apply step - Ajar", "info", SAMPLE_APPLY);

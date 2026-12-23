@@ -104,7 +104,7 @@ button.quiet { border-color: var(--control); color: var(--muted); }
 .pill.unsure { background: var(--unsure-bg); color: var(--unsure); }
 form { display: grid; gap: 12px; margin-bottom: 16px; }
 label { display: grid; gap: 4px; font-weight: 600; min-width: 0; }
-input[type="search"], select { width: 100%; min-height: 48px; padding: 8px 12px; border: 1px solid var(--control); border-radius: 14px; background: var(--surface); color: var(--ink); font: inherit; }
+input[type="search"], input[type="email"], input[type="text"], select { width: 100%; min-height: 48px; padding: 8px 12px; border: 1px solid var(--control); border-radius: 14px; background: var(--surface); color: var(--ink); font: inherit; }
 .check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 500; }
 .check input { width: 22px; height: 22px; flex: none; }
 summary { min-height: 44px; padding-block: 10px; cursor: pointer; font-weight: 700; }

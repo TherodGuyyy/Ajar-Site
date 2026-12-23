@@ -16,15 +16,23 @@ const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><re
 
 const SOURCE = fileURLToPath(new URL(".", import.meta.url));
 
+/** The sign-in address and public key come from repository variables. Both are safe to publish: the database rules protect the data. */
+export function accountConfigFile(env: Record<string, string | undefined>): string {
+  const url = (env.AJAR_SUPABASE_URL ?? "").trim().replace(/\/$/, "");
+  const key = (env.AJAR_SUPABASE_ANON_KEY ?? "").trim();
+  return `export default ${JSON.stringify({ supabaseUrl: url, anonKey: key })};\n`;
+}
+
 export async function build(listings: Listing[], now: number, outDir: string, preview: boolean, log: Logger,
   ctx: SiteContext = { realJobs: false, checkedAt: null }): Promise<string[]> {
   validate(listings);
   const files = buildPages(listings, now, preview, ctx);
   files.set("styles.css", await readFile(join(SOURCE, "styles.css"), "utf8"));
-  for (const name of ["logic", "app"]) {
+  for (const name of ["logic", "account-api", "app"]) {
     const source = await readFile(join(SOURCE, "client", `${name}.ts`), "utf8");
     files.set(`${name}.js`, stripTypeScriptTypes(source));
   }
+  files.set("config.js", accountConfigFile(process.env));
   files.set("favicon.svg", FAVICON);
   const font = await readFile(join(SOURCE, "fonts", "ajar-display.woff"));
   const licence = await readFile(join(SOURCE, "fonts", "OFL.txt"), "utf8");

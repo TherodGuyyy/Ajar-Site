@@ -86,6 +86,8 @@ node src/build.ts                        # build with made-up jobs (no internet 
 |---|---|---|
 | `AJAR_PAUSED` | Repository variable (Settings, Variables) | Set to `1` to stop collecting. The site stays as it is |
 | `WEB3CAREER_TOKEN` | Repository secret, optional | Turns on the web3.career source |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `BREVO_API_KEY`, `ALERT_SENDER_EMAIL` | Variables and secrets, optional | Turn on email alerts. See `docs/SETUP-ALERTS.md` |
+| `AJAR_SUPABASE_URL`, `AJAR_SUPABASE_ANON_KEY` | Repository variables, optional | Turn on the sign-in page (public values) |
 | `JOOBLE_API_KEY` | Repository secret, optional | Turns on the Jooble source. Request a free key for Nigeria at ng.jooble.org/jobs-api-developer |
 | `LOG_LEVEL` | Environment, optional | DEBUG, INFO, WARN or ERROR |
 
@@ -96,3 +98,16 @@ More: [RUNBOOK.md](RUNBOOK.md) lists every error code and what to do.
 ## Design rules (checked by tests)
 
 The look follows a short house list, and `test/design.test.ts` fails the build if one is broken: no gradients, no thick side borders, no looping motion, no dot-joined text, no decorative numbers, every colour pair passes WCAG AA (calculated, light and dark), control borders and the focus ring pass 3:1, reduced motion is respected, and there is a designed 404 page, favicon and theme colour. Plum and coral stay because the owner chose them. Still open: a body typeface with more character than the system one (needs a font file added to `src/fonts`) and a social share image (needs the real web address).
+
+## Email alerts (optional)
+
+Visitors can sign in with an emailed code and tick a consent box to get an email when new jobs appear. Sign-in and the list live in Supabase; the collector sends through Brevo after each refresh. Setup: [docs/SETUP-ALERTS.md](docs/SETUP-ALERTS.md).
+
+```mermaid
+flowchart LR
+  A[Visitor on the Email alerts page] -->|code by email, consent tick| B[(Supabase: one row per person)]
+  C[Refresh every 15 minutes] --> D{New jobs since this person's last email?}
+  B --> D
+  D -->|yes, at most every 3 hours| E[Brevo sends one short email]
+  E --> F[Stop link deletes the row]
+```

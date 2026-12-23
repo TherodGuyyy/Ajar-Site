@@ -3,6 +3,10 @@ import {
   EMPTY_FILTERS, isLive, matchesFilters, matchJobs, parseSaved, parseSkills, toggleSaved,
   type Answers, type IndexEntry, type JobFilters,
 } from "./logic.js";
+import {
+  AccountError, deleteSubscription, isConfigured, isExpired, loadSubscription, readSession, refreshSession,
+  requestCode, saveSubscription, unsubscribeByToken, verifyCode, type AccountConfig, type Session,
+} from "./account-api.js";
 
 const SAVED_KEY = "ajar.saved";
 const SKILLS_KEY = "ajar.skills";
@@ -241,6 +245,148 @@ function setUpCopyPrompts(): void {
   }
 }
 
+const SESSION_KEY = "ajar.session";
+
+function readStoredSession(): Session | null {
+  try {
+    return readSession(window.localStorage.getItem(SESSION_KEY));
+  } catch (error) {
+    if (!(error instanceof DOMException)) throw error;
+    return null;
+  }
+}
+
+function storeSession(session: Session | null): void {
+  try {
+    if (session) window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    else window.localStorage.removeItem(SESSION_KEY);
+  } catch (error) {
+    if (!(error instanceof DOMException)) throw error;
+    log("WARN", "STORAGE_WRITE_BLOCKED", { error: error.name });
+  }
+}
+
+async function loadConfig(): Promise<AccountConfig> {
+  try {
+    const module = await import("./config.js");
+    return module.default as AccountConfig;
+  } catch (error) {
+    log("WARN", "CONFIG_MISSING", { error: String(error) });
+    return { supabaseUrl: "", anonKey: "" };
+  }
+}
+
+async function setUpAccount(): Promise<void> {
+  const blocks = all<HTMLElement>("[data-account]");
+  if (!blocks.length) return;
+  const show = (name: string) => { for (const block of blocks) block.hidden = block.dataset.account !== name; };
+  const say = (text: string) => { const note = byId("account-message"); if (note) note.textContent = text; };
+  const config = await loadConfig();
+  if (!isConfigured(config)) return show("off");
+  const doFetch = (input: string, init?: RequestInit) => window.fetch(input, init);
+  const nowSeconds = () => Math.floor(Date.now() / 1000);
+  const fail = (error: unknown) => {
+    if (error instanceof AccountError) {
+      say(error.message);
+      if (error.code === "SESSION_EXPIRED") { storeSession(null); show("signed-out"); }
+    } else {
+      log("ERROR", "ACCOUNT_FAILED", { error: String(error) });
+      say("Something unexpected went wrong. Reload the page and try again.");
+    }
+  };
+
+  if (blocks.some((block) => block.dataset.account === "unsubscribe")) {
+    show("unsubscribe");
+    byId("unsubscribe-now")?.addEventListener("click", async () => {
+      try {
+        const token = new URLSearchParams(window.location.search).get("token") ?? "";
+        const removed = await unsubscribeByToken(config, doFetch, token);
+        say(removed ? "Done. You will get no more emails and your details are deleted." : "Already stopped. Nothing is stored for this link.");
+      } catch (error) { fail(error); }
+    });
+    return;
+  }
+
+  let session = readStoredSession();
+  let pendingEmail = "";
+  const input = (id: string) => byId(id) as HTMLInputElement;
+  const liveSession = async (): Promise<Session> => {
+    if (!session) throw new AccountError("SESSION_EXPIRED", "Please sign in again.");
+    if (isExpired(session, nowSeconds())) {
+      session = await refreshSession(config, doFetch, session, nowSeconds());
+      storeSession(session);
+    }
+    return session;
+  };
+  const showSignedIn = async () => {
+    const current = await liveSession();
+    byId("account-who")!.textContent = current.email;
+    const saved = await loadSubscription(config, doFetch, current);
+    input("account-consent").checked = Boolean(saved);
+    for (const box of all<HTMLInputElement>('input[name="alert-field"]')) box.checked = Boolean(saved?.fields.includes(box.value));
+    show("signed-in");
+  };
+
+  byId("account-email-form")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    try {
+      pendingEmail = input("account-email").value.trim();
+      await requestCode(config, doFetch, pendingEmail);
+      byId("account-email-form")!.hidden = true;
+      byId("account-code-form")!.hidden = false;
+      say("We sent a code to your email. It can take a minute. Check spam too.");
+    } catch (error) { fail(error); }
+  });
+  byId("account-back")?.addEventListener("click", () => {
+    byId("account-email-form")!.hidden = false;
+    byId("account-code-form")!.hidden = true;
+    say("");
+  });
+  byId("account-code-form")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    try {
+      session = await verifyCode(config, doFetch, pendingEmail, input("account-code").value, nowSeconds());
+      storeSession(session);
+      say("");
+      await showSignedIn();
+    } catch (error) { fail(error); }
+  });
+  byId("account-prefs")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    try {
+      const current = await liveSession();
+      if (input("account-consent").checked) {
+        const fields = all<HTMLInputElement>('input[name="alert-field"]').filter((box) => box.checked).map((box) => box.value);
+        await saveSubscription(config, doFetch, current, fields, new Date());
+        say("Saved. You will get an email when new jobs are added. You can stop any time.");
+      } else {
+        await deleteSubscription(config, doFetch, current);
+        say("You will not get emails and nothing about you is stored.");
+      }
+    } catch (error) { fail(error); }
+  });
+  byId("account-stop")?.addEventListener("click", async () => {
+    try {
+      await deleteSubscription(config, doFetch, await liveSession());
+      input("account-consent").checked = false;
+      for (const box of all<HTMLInputElement>('input[name="alert-field"]')) box.checked = false;
+      say("Done. You will get no more emails and your details are deleted.");
+    } catch (error) { fail(error); }
+  });
+  byId("account-signout")?.addEventListener("click", () => {
+    session = null;
+    storeSession(null);
+    say("Signed out.");
+    show("signed-out");
+  });
+
+  if (session) {
+    try { await showSignedIn(); } catch (error) { fail(error); show("signed-out"); }
+  } else {
+    show("signed-out");
+  }
+}
+
 // Outer safety net: if anything unexpected breaks, say so on the page and keep the listings readable.
 try {
   setUpJobs();
@@ -249,6 +395,7 @@ try {
   setUpActions();
   setUpCopyPrompts();
   hideExpired(Date.now());
+  void setUpAccount().catch((error) => log("ERROR", "ACCOUNT_SETUP_FAILED", { error: String(error) }));
 } catch (error) {
   log("ERROR", "PAGE_SCRIPT_FAILED", { error: String(error), stack: error instanceof Error ? error.stack : undefined });
   const note = byId("script-problem");

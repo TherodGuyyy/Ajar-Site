@@ -34,12 +34,19 @@ jobs:
           AJAR_PAUSED: ${{ vars.AJAR_PAUSED }}
           WEB3CAREER_TOKEN: ${{ secrets.WEB3CAREER_TOKEN }}
           JOOBLE_API_KEY: ${{ secrets.JOOBLE_API_KEY }}
+          SUPABASE_URL: ${{ vars.AJAR_SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          ALERT_SENDER_EMAIL: ${{ vars.ALERT_SENDER_EMAIL }}
         run: python -m collector
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
       - name: Build the site from the collected jobs
         run: node src/build.ts --jobs data/jobs.json --content content
+        env:
+          AJAR_SUPABASE_URL: ${{ vars.AJAR_SUPABASE_URL }}
+          AJAR_SUPABASE_ANON_KEY: ${{ vars.AJAR_SUPABASE_ANON_KEY }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -54,3 +61,22 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+  tell-owner-if-broken:
+    # A Telegram message when a refresh fails, at most once an hour. Skipped until the two secrets are set.
+    needs: [build, deploy]
+    if: ${{ always() && (needs.build.result == 'failure' || needs.deploy.result == 'failure') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Send the message
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.ALERT_TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.ALERT_TELEGRAM_CHAT_ID }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then echo "Telegram alerts not set up, skipping"; exit 0; fi
+          if [ "$(date -u +%M)" -ge 15 ]; then echo "Already told you this hour, skipping"; exit 0; fi
+          curl --fail --silent --show-error --max-time 20 \
+            --data-urlencode "chat_id=$TELEGRAM_CHAT_ID" \
+            --data-urlencode "text=Ajar refresh failed. The site keeps showing the last good version. Details: $RUN_URL" \
+            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" > /dev/null

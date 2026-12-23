@@ -100,3 +100,10 @@ def test_whole_wiring_with_an_empty_internet_fails_cleanly(tmp_path):
     shutil.copy(Path(__file__).resolve().parent.parent / "settings.json", tmp_path / "settings.json")
     assert main(env={}, root=tmp_path, http=EmptyHttp(), now=NOW) == 1  # TOO_FEW_JOBS, nothing written
     assert not (tmp_path / "data" / "jobs.json").exists()
+
+
+def test_main_skips_alerts_without_keys(tmp_path):
+    from collector.__main__ import alert_config
+    assert alert_config({}) is None
+    assert alert_config({"SUPABASE_URL": "https://x", "SUPABASE_SERVICE_KEY": "k", "BREVO_API_KEY": "b",
+                         "ALERT_SENDER_EMAIL": "a@b.co"}).site_url.startswith("https://")

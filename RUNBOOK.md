@@ -67,3 +67,17 @@ Reports arrive by email (mosayo112@gmail.com) or Telegram (Therodguy). There is 
 ## Jooble (optional source)
 
 Without `JOOBLE_API_KEY` the source is skipped and the log says `source_not_configured`. A `403` means the key is wrong or for another country (`UPSTREAM_AUTH_FAILED`): request a Nigeria key. A `429` means the 100 requests a day were used: wait for midnight UTC. Only adverts that say remote or work from home are kept.
+
+## Email alerts
+
+Off until all of `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `BREVO_API_KEY`, `ALERT_SENDER_EMAIL` are set (`alerts_not_configured` in the log). Setup: `docs/SETUP-ALERTS.md`. A failure never stops the site updating.
+
+| Log event or code | Meaning | Fix |
+| --- | --- | --- |
+| `alerts_failed` with `UPSTREAM_AUTH` | Brevo or Supabase key wrong or revoked | Make a new key and update the GitHub secret |
+| `alerts_failed` with `UPSTREAM_429` | Brevo daily limit or Supabase limit hit | Wait a day. The code already stops at 250 a day |
+| `alert_send_failed` | One address failed (often invalid) | Ignore a few. Many means check the Brevo sender is verified |
+| `alert_mark_failed` | Email sent but not recorded: a repeat may follow | Check Supabase is up and the service key is right |
+| `alert_daily_cap_reached` | 250 emails sent today | Nothing. Sending resumes tomorrow (UTC) |
+
+A person asks to be removed: they can use the link in any email. You can also delete their row in Supabase (Table Editor, subscriptions).
