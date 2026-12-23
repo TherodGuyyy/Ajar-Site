@@ -444,6 +444,69 @@
         "A phone or computer"
       ],
       "cost": "Course is free. Certificate may cost money"
+    },
+    {
+      "id": "learn-alison-hairdressing",
+      "title": "Introduction to Hair Dressing",
+      "organisation": "Alison",
+      "skill": "Hair",
+      "summary": "A free beginner course on hair types, tools, washing, cutting and styling.",
+      "url": "https://alison.com/course/introduction-to-hair-dressing",
+      "needs": [
+        "A phone or computer",
+        "Practise hair or a mannequin head"
+      ],
+      "cost": "Course is free. Certificate may cost money"
+    },
+    {
+      "id": "learn-braiding-videos",
+      "title": "Braiding tutorials on YouTube",
+      "organisation": "YouTube search",
+      "skill": "Hair",
+      "summary": "Not a course. This opens a YouTube search for beginner braiding tutorials. Pick videos that show every step slowly, and practise on a mannequin head first.",
+      "url": "https://www.youtube.com/results?search_query=beginner+box+braids+tutorial+step+by+step",
+      "needs": [
+        "Braiding hair and combs",
+        "Data for video"
+      ],
+      "cost": "Free to watch"
+    },
+    {
+      "id": "learn-wig-making-videos",
+      "title": "Wig making tutorials on YouTube",
+      "organisation": "YouTube search",
+      "skill": "Hair",
+      "summary": "Not a course. This opens a YouTube search for beginner wig making tutorials, from closures to frontals. Compare two or three makers before you buy materials.",
+      "url": "https://www.youtube.com/results?search_query=beginner+wig+making+tutorial+step+by+step",
+      "needs": [
+        "Wig cap, needle, thread and hair bundles",
+        "Data for video"
+      ],
+      "cost": "Free to watch"
+    },
+    {
+      "id": "learn-alison-makeup",
+      "title": "Makeup Artistry for Beginners",
+      "organisation": "Alison",
+      "skill": "Makeup and beauty",
+      "summary": "A free course on skin prep, tools and basic looks. Pair it with the videos above for practice.",
+      "url": "https://alison.com/course/makeup-artistry-for-beginners",
+      "needs": [
+        "Makeup and brushes"
+      ],
+      "cost": "Course is free. Certificate may cost money"
+    },
+    {
+      "id": "learn-alison-beauty",
+      "title": "Free beauty courses",
+      "organisation": "Alison",
+      "skill": "Makeup and beauty",
+      "summary": "A list of free beauty courses, including skin care, nails and cosmetology. Check each course page for what it covers.",
+      "url": "https://alison.com/tag/beauty",
+      "needs": [
+        "A phone or computer"
+      ],
+      "cost": "Course is free. Certificate may cost money"
     }
   ]
 }
