@@ -180,6 +180,14 @@ function setUpFind(): void {
   }
 }
 
+/** If the chat script has not started three seconds after the page loads (blocked, offline), say so and point to the Jobs page. */
+function setUpAsk(): void {
+  if (!document.querySelector('main[data-page="ask"]')) return;
+  window.setTimeout(() => {
+    if (!window.customElements.get("aiconnect-chat")) document.getElementById("ask-off")?.removeAttribute("hidden");
+  }, 3000);
+}
+
 function setUpSaved(): void {
   if (!document.querySelector('main[data-page="saved"]')) return;
   const saved = readSaved();
@@ -395,6 +403,7 @@ try {
   setUpActions();
   setUpCopyPrompts();
   hideExpired(Date.now());
+  setUpAsk();
   void setUpAccount().catch((error) => log("ERROR", "ACCOUNT_SETUP_FAILED", { error: String(error) }));
 } catch (error) {
   log("ERROR", "PAGE_SCRIPT_FAILED", { error: String(error), stack: error instanceof Error ? error.stack : undefined });

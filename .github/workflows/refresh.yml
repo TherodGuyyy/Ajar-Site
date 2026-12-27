@@ -47,6 +47,7 @@ jobs:
         env:
           AJAR_SUPABASE_URL: ${{ vars.AJAR_SUPABASE_URL }}
           AJAR_SUPABASE_ANON_KEY: ${{ vars.AJAR_SUPABASE_ANON_KEY }}
+          AJAR_CHAT_MCP_URL: ${{ vars.AJAR_CHAT_MCP_URL }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -1,0 +1,9 @@
+{
+  "name": "ajar-chat-tools",
+  "private": true,
+  "type": "module",
+  "description": "The job-search tools Ajar's chat uses. Runs as one Netlify Function and reads Ajar's public jobs-feed.json.",
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test test/*.test.mjs" },
+  "dependencies": { "@modelcontextprotocol/sdk": "^1.32.3" }
+}

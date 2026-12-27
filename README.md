@@ -111,3 +111,18 @@ flowchart LR
   D -->|yes, at most every 3 hours| E[Brevo sends one short email]
   E --> F[Stop link deletes the row]
 ```
+
+## Ask Ajar chat (optional)
+
+A chat on `ask.html` lets a visitor describe the work they want and searches the current jobs. It is built with [AI Connect](https://github.com/tensorpass/aiconnect) and stays off until `AJAR_CHAT_MCP_URL` is set.
+
+```
+Visitor's browser        Job search helper (Netlify Function)        Ajar site (GitHub Pages)
+ chat window  ── asks ──▶  search_jobs / list_fields  ── reads ──▶  jobs-feed.json
+      ▲                              │                                (only jobs the site shows,
+      └──── answer written by the visitor's own AI account ◀──────────┘ checked every 15 minutes)
+```
+
+- `src/feed.ts` publishes `jobs-feed.json` beside the pages. It holds only jobs the site shows.
+- `mcp/` is a separate small project (the only one with a dependency). It reads that file, refuses it if it is invalid or older than 48 hours, and offers two read-only tools. Tests: `cd mcp && npm test`.
+- Setup steps: [docs/SETUP-CHAT.md](docs/SETUP-CHAT.md).

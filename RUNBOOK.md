@@ -81,3 +81,14 @@ Off until all of `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `BREVO_API_KEY`, `ALERT
 | `alert_daily_cap_reached` | 250 emails sent today | Nothing. Sending resumes tomorrow (UTC) |
 
 A person asks to be removed: they can use the link in any email. You can also delete their row in Supabase (Table Editor, subscriptions).
+
+## Ask Ajar chat
+
+| Code (in the Netlify function log) | Meaning | What to do |
+| --- | --- | --- |
+| `FEED_STALE` | `jobs-feed.json` is older than 48 hours | The site refresh is failing. Check the "Refresh and publish" runs. The chat tells visitors to use the Jobs page. |
+| `FEED_UNREACHABLE` or `FEED_HTTP` | The helper could not read the jobs file | Check that the site is up at the address in `AJAR_SITE_URL`. A short outage is covered by the last good copy (up to 48 hours old). |
+| `FEED_SHAPE` or `FEED_EMPTY` | The jobs file is wrong or has no usable jobs | Look at the latest build log. The build itself refuses a bad `jobs.json`, so this should be rare. |
+| `ORIGIN_REFUSED` | A page on another address called the helper | Normal for strangers. If it is your own site, add its address to `ALLOWED_ORIGINS`. |
+
+Switch the chat off: delete the repository variable `AJAR_CHAT_MCP_URL` and run "Refresh and publish". The page and the footer link disappear.

@@ -5,9 +5,10 @@ import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { createLogger, type Logger } from "./log.ts";
 import { parseContent } from "./content-data.ts";
+import { buildFeed } from "./feed.ts";
 import { parseJobsFile } from "./jobs-data.ts";
 import { buildPages, type SiteContext } from "./pages.ts";
-import { validate } from "./rules.ts";
+import { liveJobs, validate } from "./rules.ts";
 import { sampleListings } from "./sample-listings.ts";
 import type { Listing } from "./types.ts";
 
@@ -33,6 +34,8 @@ export async function build(listings: Listing[], now: number, outDir: string, pr
     files.set(`${name}.js`, stripTypeScriptTypes(source));
   }
   files.set("config.js", accountConfigFile(process.env));
+  // The chat helper reads only the jobs the site shows, so it cannot offer one the site has hidden.
+  if (ctx.realJobs && ctx.checkedAt !== null) files.set("jobs-feed.json", JSON.stringify(buildFeed(liveJobs(listings, now), ctx.checkedAt)) + "\n");
   files.set("favicon.svg", FAVICON);
   const font = await readFile(join(SOURCE, "fonts", "ajar-display.woff"));
   const licence = await readFile(join(SOURCE, "fonts", "OFL.txt"), "utf8");
@@ -49,6 +52,7 @@ export async function build(listings: Listing[], now: number, outDir: string, pr
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const preview = process.argv.includes("--preview");
+  const chatMcpUrl = (process.env.AJAR_CHAT_MCP_URL ?? "").trim();
   const log = createLogger((line) => process.stdout.write(line), crypto.randomUUID());
   const now = Date.now();
   log("INFO", "BUILD_STARTED", { preview });
@@ -56,13 +60,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const argument = (name: string) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined);
     const jobsPath = argument("--jobs");
     let listings = sampleListings(now);
-    let ctx: SiteContext = { realJobs: false, checkedAt: null };
+    let ctx: SiteContext = { realJobs: false, checkedAt: null, chatMcpUrl };
     if (jobsPath) {
       // Real jobs replace the made-up jobs. Funding and learning cards stay as examples for now.
       const file = parseJobsFile(await readFile(jobsPath, "utf8"), now);
       for (const item of file.skipped) log("WARN", "JOB_SKIPPED", item);
       listings = [...file.jobs, ...listings.filter((item) => item.kind !== "job")];
-      ctx = { realJobs: true, checkedAt: file.generatedAt };
+      ctx = { realJobs: true, checkedAt: file.generatedAt, chatMcpUrl };
       const contentDir = argument("--content");
       if (contentDir) {
         // The hand-picked scholarship and learning lists replace the made-up cards.

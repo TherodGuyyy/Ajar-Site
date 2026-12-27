@@ -26,9 +26,11 @@ export interface PageOptions {
   fragment?: boolean;
   /** Inner HTML of the top notice. */
   banner?: string;
+  /** True when the job-search chat is switched on, so the footer links to it. */
+  chat?: boolean;
 }
 
-export function renderPage({ title, page, body, current, fragment, banner }: PageOptions): string {
+export function renderPage({ title, page, body, current, fragment, banner, chat }: PageOptions): string {
   const nav = NAV.map(([href, label]) =>
     `<a href="${href}"${href === current ? ' aria-current="page"' : ""}>${label}</a>`).join("");
   const head = `<title>${escapeHtml(title)}</title>
@@ -48,7 +50,7 @@ export function renderPage({ title, page, body, current, fragment, banner }: Pag
 <noscript><p class="notice">Search, matching and saving need JavaScript turned on.</p></noscript>
 <p class="notice" id="script-problem" hidden></p>
 </main>
-<footer class="wrap"><a href="tips.html">Pro tips</a><a href="how-we-check.html">How we check</a><a href="alerts.html">Email alerts</a><a href="privacy.html">Privacy and help</a></footer>
+<footer class="wrap">${chat ? '<a href="ask.html">Ask Ajar</a>' : ""}<a href="tips.html">Pro tips</a><a href="how-we-check.html">How we check</a><a href="alerts.html">Email alerts</a><a href="privacy.html">Privacy and help</a></footer>
 <script type="module" src="app.js"></script>`;
   if (fragment) return `${head}\n${content}\n`;
   return `<!doctype html>

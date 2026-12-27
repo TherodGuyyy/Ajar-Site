@@ -149,3 +149,4 @@ h2.step { margin: 8px 0 0; font-size: 1.15rem; }
 .prompt .prompt-label { color: var(--muted); font-size: .9rem; margin-bottom: 6px; }
 .prompt .prompt-text { overflow-wrap: anywhere; }
 .prompt button { margin-top: 4px; }
+aiconnect-chat { --aic-ground: var(--bg); --aic-ink: var(--ink); --aic-muted: var(--muted); --aic-surface: var(--surface); --aic-border: var(--line); --aic-accent: var(--brand); --aic-accent-ink: var(--on-brand); --aic-inline-height: 620px; display: block; margin-block: 16px; }
