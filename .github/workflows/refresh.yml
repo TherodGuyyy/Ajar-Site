@@ -76,7 +76,10 @@ jobs:
       - name: Publish the mirror copy
         if: steps.mirror_gate.outputs.go == 'yes'
         continue-on-error: true
-        run: npx --yes wrangler@4.177.0 pages deploy dist-mirror --project-name "$PROJECT" --branch main --commit-dirty=true
+        run: |
+          # Makes the project on the first run. If it already exists the command says so and we carry on.
+          npx --yes wrangler@4.177.0 pages project create "$PROJECT" --production-branch main || echo "Project exists or could not be created; trying the upload anyway"
+          npx --yes wrangler@4.177.0 pages deploy dist-mirror --project-name "$PROJECT" --branch main --commit-dirty=true
         env:
           PROJECT: ${{ vars.AJAR_MIRROR_PROJECT }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
