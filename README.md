@@ -126,3 +126,7 @@ Visitor's browser        Job search helper (Netlify Function)        Ajar site (
 - `src/feed.ts` publishes `jobs-feed.json` beside the pages. It holds only jobs the site shows.
 - `mcp/` is a separate small project (the only one with a dependency). It reads that file, refuses it if it is invalid or older than 48 hours, and offers two read-only tools. Tests: `cd mcp && npm test`.
 - Setup steps: [docs/SETUP-CHAT.md](docs/SETUP-CHAT.md).
+
+## Second copy (mirror)
+
+Readers on some mobile networks cannot reach `github.io`. An optional Cloudflare Pages copy is rebuilt every 6 hours from the same data. Setup: [docs/SETUP-MIRROR.md](docs/SETUP-MIRROR.md). A failure there never stops the main site.

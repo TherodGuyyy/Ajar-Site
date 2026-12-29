@@ -48,6 +48,39 @@ jobs:
           AJAR_SUPABASE_URL: ${{ vars.AJAR_SUPABASE_URL }}
           AJAR_SUPABASE_ANON_KEY: ${{ vars.AJAR_SUPABASE_ANON_KEY }}
           AJAR_CHAT_MCP_URL: ${{ vars.AJAR_CHAT_MCP_URL }}
+      # A second copy on Cloudflare Pages, for readers whose mobile network blocks github.io. Skipped until set up.
+      # It refreshes every 6 hours (and on manual runs), which keeps it far below the free build limit.
+      - name: Decide whether to refresh the mirror
+        id: mirror_gate
+        env:
+          PROJECT: ${{ vars.AJAR_MIRROR_PROJECT }}
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          go=no
+          if [ -n "$PROJECT" ] && [ -n "$TOKEN" ] && [ -n "$ACCOUNT" ]; then
+            if [ "${{ github.event_name }}" != "schedule" ]; then go=yes
+            elif [ $(( 10#$(date -u +%H) % 6 )) -eq 0 ] && [ "$(date -u +%M)" -lt 15 ]; then go=yes; fi
+          fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+      - name: Build the mirror copy
+        if: steps.mirror_gate.outputs.go == 'yes'
+        continue-on-error: true
+        run: node src/build.ts --jobs data/jobs.json --content content --out dist-mirror
+        env:
+          AJAR_SUPABASE_URL: ${{ vars.AJAR_SUPABASE_URL }}
+          AJAR_SUPABASE_ANON_KEY: ${{ vars.AJAR_SUPABASE_ANON_KEY }}
+          # The chat only works on the mirror when it has its own key for that address.
+          AJAR_CHAT_MCP_URL: ${{ vars.AJAR_MIRROR_CHAT_SITE_KEY != '' && vars.AJAR_CHAT_MCP_URL || '' }}
+          AJAR_CHAT_SITE_KEY: ${{ vars.AJAR_MIRROR_CHAT_SITE_KEY }}
+      - name: Publish the mirror copy
+        if: steps.mirror_gate.outputs.go == 'yes'
+        continue-on-error: true
+        run: npx --yes wrangler@4.177.0 pages deploy dist-mirror --project-name "$PROJECT" --branch main --commit-dirty=true
+        env:
+          PROJECT: ${{ vars.AJAR_MIRROR_PROJECT }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

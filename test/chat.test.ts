@@ -65,3 +65,9 @@ test("a real build writes jobs-feed.json, and a made-up build does not", async (
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test("a second copy of the site can use its own chat key", () => {
+  const page = buildPages(sampleListings(NOW), NOW, false, { ...REAL, chatMcpUrl: "https://t.example/api/mcp", chatSiteKey: "tpk_second_copy" }).get("ask.html") ?? "";
+  assert.ok(page.includes('site-key="tpk_second_copy"'));
+  assert.ok(!page.includes(CHAT_SITE_KEY));
+});

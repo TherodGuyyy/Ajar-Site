@@ -92,3 +92,10 @@ A person asks to be removed: they can use the link in any email. You can also de
 | `ORIGIN_REFUSED` | A page on another address called the helper | Normal for strangers. If it is your own site, add its address to `ALLOWED_ORIGINS`. |
 
 Switch the chat off: delete the repository variable `AJAR_CHAT_MCP_URL` and run "Refresh and publish". The page and the footer link disappear.
+
+## Second copy (mirror)
+
+| Symptom | Meaning | What to do |
+| --- | --- | --- |
+| "Publish the mirror copy" is orange or red in a run | Cloudflare refused the upload (token expired, wrong project name or account ID) | Check the three settings in docs/SETUP-MIRROR.md. The main site is not affected. |
+| Mirror shows old jobs | It refreshes every 6 hours | Press Run workflow to refresh it now. |

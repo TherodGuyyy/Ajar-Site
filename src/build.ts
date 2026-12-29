@@ -53,6 +53,8 @@ export async function build(listings: Listing[], now: number, outDir: string, pr
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const preview = process.argv.includes("--preview");
   const chatMcpUrl = (process.env.AJAR_CHAT_MCP_URL ?? "").trim();
+  // A second copy of the site on another address needs its own chat key, because a key works for one address only.
+  const chatSiteKey = (process.env.AJAR_CHAT_SITE_KEY ?? "").trim() || undefined;
   const log = createLogger((line) => process.stdout.write(line), crypto.randomUUID());
   const now = Date.now();
   log("INFO", "BUILD_STARTED", { preview });
@@ -60,13 +62,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const argument = (name: string) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined);
     const jobsPath = argument("--jobs");
     let listings = sampleListings(now);
-    let ctx: SiteContext = { realJobs: false, checkedAt: null, chatMcpUrl };
+    let ctx: SiteContext = { realJobs: false, checkedAt: null, chatMcpUrl, chatSiteKey };
     if (jobsPath) {
       // Real jobs replace the made-up jobs. Funding and learning cards stay as examples for now.
       const file = parseJobsFile(await readFile(jobsPath, "utf8"), now);
       for (const item of file.skipped) log("WARN", "JOB_SKIPPED", item);
       listings = [...file.jobs, ...listings.filter((item) => item.kind !== "job")];
-      ctx = { realJobs: true, checkedAt: file.generatedAt, chatMcpUrl };
+      ctx = { realJobs: true, checkedAt: file.generatedAt, chatMcpUrl, chatSiteKey };
       const contentDir = argument("--content");
       if (contentDir) {
         // The hand-picked scholarship and learning lists replace the made-up cards.
@@ -83,7 +85,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       }
       log("INFO", "JOBS_LOADED", { jobs: file.jobs.length, skipped: file.skipped.length });
     }
-    await build(listings, now, join(SOURCE, "..", preview ? "dist-preview" : "dist"), preview, log, ctx);
+    await build(listings, now, join(SOURCE, "..", argument("--out") ?? (preview ? "dist-preview" : "dist")), preview, log, ctx);
   } catch (error) {
     // Outer boundary only: record the full problem and fail the run loudly.
     log("ERROR", "BUILD_FAILED", {
